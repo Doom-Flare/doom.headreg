@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-24T14:00:52.489Z",
+  "at": "2026-12-22T20:05:58.512Z",
   "clusters": [
     {
       "zip": "doom.headreg-1.19.4.zip",
@@ -27,8 +27,8 @@
         "description": "doom.headreg — 玩家上线档案（自动登记 / 正版判定 / 档案时间戳解码 / 会话时长与最近 10 段历史）。纯数据包实现，无依赖，普通玩家可用 /trigger 自助查询。"
       },
       "entries": 108,
-      "bytes": 115626,
-      "sha256": "9076b20eb327b03b750f1cd0eadd6b80c4010e60fad72af22873e975f01b349f"
+      "bytes": 108367,
+      "sha256": "24fce9eec7ec075485e1dfa74aa45a36472aad8347cdc4fbaf0c1892c3f3e068"
     },
     {
       "zip": "doom.headreg-1.20-1.20.1.zip",
@@ -57,8 +57,8 @@
         "description": "doom.headreg — 玩家上线档案（自动登记 / 正版判定 / 档案时间戳解码 / 会话时长与最近 10 段历史）。纯数据包实现，无依赖，普通玩家可用 /trigger 自助查询。"
       },
       "entries": 108,
-      "bytes": 115627,
-      "sha256": "e437f44fb853edc27ad6369c804f3183490fe3066ce52be27de74df1e2b73762"
+      "bytes": 108368,
+      "sha256": "5c15008ef8297720ed60aca07725bd2da33e934e42d7f034dc343b73cb8740db"
     },
     {
       "zip": "doom.headreg-1.20.2.zip",
@@ -89,8 +89,8 @@
         "description": "doom.headreg — 玩家上线档案（自动登记 / 正版判定 / 档案时间戳解码 / 会话时长与最近 10 段历史）。纯数据包实现，无依赖，普通玩家可用 /trigger 自助查询。"
       },
       "entries": 116,
-      "bytes": 123216,
-      "sha256": "7608e9c5078acc49d282883d3722467e3687ac5503d2931575c98a7573ffe6d9"
+      "bytes": 115957,
+      "sha256": "d97adee0705dbb59e1931548bd93b1668a7568d680bee28b8557ca98f56c8ae1"
     },
     {
       "zip": "doom.headreg-1.20.3-1.20.4.zip",
@@ -121,8 +121,8 @@
         "description": "doom.headreg — 玩家上线档案（自动登记 / 正版判定 / 档案时间戳解码 / 会话时长与最近 10 段历史）。纯数据包实现，无依赖，普通玩家可用 /trigger 自助查询。"
       },
       "entries": 116,
-      "bytes": 123210,
-      "sha256": "33d2f4757528e06ef30da107d585327b04471a8db156d1df6174710e7cc77563"
+      "bytes": 115951,
+      "sha256": "2783763eea5eb5fed549659213321a6c26461f3cc5e3a61e0360d2ca2e5419ca"
     },
     {
       "zip": "doom.headreg-1.20.5-1.20.6.zip",
@@ -151,8 +151,8 @@
         "description": "doom.headreg — 玩家上线档案（自动登记 / 正版判定 / 档案时间戳解码 / 会话时长与最近 10 段历史）。纯数据包实现，无依赖，普通玩家可用 /trigger 自助查询。"
       },
       "entries": 115,
-      "bytes": 122700,
-      "sha256": "a43cb37898343d781b62aba82c10ed02b14415d4c13f3a6b4c915f0a4a68334b"
+      "bytes": 115441,
+      "sha256": "442dca8b5172e9bb1d646af7da4978a8b520fce6c87aea0c8dfe906839446ade"
     },
     {
       "zip": "doom.headreg-1.21-26.2.zip",
@@ -195,8 +195,8 @@
         "description": "doom.headreg — 玩家上线档案（自动登记 / 正版判定 / 档案时间戳解码 / 会话时长与最近 10 段历史）。纯数据包实现，无依赖，普通玩家可用 /trigger 自助查询。"
       },
       "entries": 115,
-      "bytes": 122489,
-      "sha256": "e6fec7e0af68e71f8575f83ccdc73ebe4b57649173fd24a759e570e99214dbf3"
+      "bytes": 115230,
+      "sha256": "cf77599603efe68cecbdfa0abf5b2b7b1f2ec9eb53191f1ead182b3f53cd148f"
     },
     {
       "zip": "doom.headreg-26.3.zip",
@@ -221,8 +221,8 @@
         "description": "doom.headreg — 玩家上线档案（自动登记 / 正版判定 / 档案时间戳解码 / 会话时长与最近 10 段历史）。纯数据包实现，无依赖，普通玩家可用 /trigger 自助查询。"
       },
       "entries": 115,
-      "bytes": 122436,
-      "sha256": "a6fc1639c887d6eb6fe008e57974a810ee27cfebf8cf029bf53e068877804761"
+      "bytes": 115177,
+      "sha256": "c1c6ea9b11c4af4aac6c3ced6b7b9b43ddb2e1c96e2d88814f6e873eb70ae055"
     },
     {
       "zip": "doom.headreg-resourcepack.zip",
