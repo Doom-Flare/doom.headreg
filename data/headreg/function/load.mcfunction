@@ -11,7 +11,7 @@ execute unless data storage headreg:meta obj5 run function headreg:internal/ensu
 execute unless data storage headreg:meta obj6 run function headreg:internal/ensure_obj_qlist
 execute unless data storage headreg:meta obj7 run function headreg:internal/ensure_obj_audit
 # 活跃 id 列表（storage headreg:ids list）：api/list、同伴扫描、时区整表重渲都按它遍历。
-# 老存档升级时重建一次（分帧推进，完成时由 ids_rebuild_scan 自己置 ids1）；此后由 assign_id 追加入表。
+# 老存档升级时分帧重建，完成后置 ids1。assign_id 追加新编号，push_data 补回遗漏的编号。
 execute unless data storage headreg:meta ids1 run function headreg:internal/ids_rebuild
 # reload 不会重新走 on_join，这里补一次：为已在线的玩家开放 /trigger 自助查询
 scoreboard players enable @a headreg.query
@@ -37,3 +37,15 @@ execute if data storage headreg:clock tick run data modify storage headreg:clock
 execute if data storage headreg:clock tick run data modify storage headreg:clock prev.tick set from storage headreg:clock tick
 # load 时世界还没开始走 tick，time query gametime 读到 0，故延后 1 tick 再打卡
 schedule function headreg:internal/mark_boot 1t replace
+
+execute unless data storage headreg:meta access1 run function headreg:internal/setup_access
+execute unless data storage headreg:config access run data modify storage headreg:config access set value "self"
+
+# 独立升级标记，兼容已初始化 access1 的存档。
+execute unless data storage headreg:meta peers1 run scoreboard objectives add hr.others dummy
+execute unless data storage headreg:meta peers1 run scoreboard objectives add hr.peers dummy
+data modify storage headreg:meta peers1 set value 1b
+scoreboard players set #auto_reg headreg.calc 0
+data remove storage headreg:scan batch
+data remove storage headreg:scan draft
+data remove storage headreg:scan key

@@ -30,7 +30,7 @@ execute if score #abort headreg.calc matches 0 if data storage headreg:tmp cur r
 
 # 4) 抓头颅 → headreg:tmp prof + #found
 execute if score #abort headreg.calc matches 0 run function headreg:internal/grab_head
-execute if score #abort headreg.calc matches 0 if score #found headreg.calc matches 0 run function headreg:internal/report_fail
+execute if score #abort headreg.calc matches 0 if score #found headreg.calc matches 0 run function headreg:internal/register_failed
 execute if score #abort headreg.calc matches 0 if score #found headreg.calc matches 0 run scoreboard players set #abort headreg.calc 1
 
 # 5) 首次登记时 cur 是空的：先建骨架，否则后面的 set value / store result int 找不到父路径会静默失败
@@ -95,6 +95,7 @@ execute if score #abort headreg.calc matches 0 run function headreg:internal/pus
 execute if score #abort headreg.calc matches 0 if data storage headreg:tmp session run function headreg:internal/append_history
 
 # 15) 回报
+execute if score #abort headreg.calc matches 0 run function headreg:internal/registered
 execute if score #abort headreg.calc matches 0 run function headreg:internal/report_ok
 
 # 16) 收尾：清掉本轮草稿（只留分桶里的归档数据）

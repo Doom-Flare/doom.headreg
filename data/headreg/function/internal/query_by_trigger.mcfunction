@@ -1,11 +1,11 @@
-# headreg:internal/query_by_trigger —— /trigger headreg.query set <编号> 的处理
-# 入口：#qid = @s headreg.query 的值（>=1）
-# 重要：/trigger 用一次就会被自动 disable，用完必须重新 enable，否则玩家第二次查询会得到
-# 「You cannot trigger this objective yet」。
-# 处理完把分数置 0 而不是 reset：dispatch 选择器是 1..，0 不会被选中，无需 reset 也不会重放。
+# 只有显式 public 放开跨玩家查询。-1 拒绝，1 允许。
 scoreboard players operation #qid headreg.calc = @s headreg.query
 scoreboard players set @s headreg.query 0
 scoreboard players enable @s headreg.query
-execute store result storage headreg:scan qarg.id int 1 run scoreboard players get #qid headreg.calc
-function headreg:api/query_id with storage headreg:scan qarg
-data remove storage headreg:scan qarg
+scoreboard players set @s hr.query -1
+execute if score #qid headreg.calc = @s headreg.id unless data storage headreg:config {access:"admin"} run scoreboard players set @s hr.query 1
+execute if data storage headreg:config {access:"public"} run scoreboard players set @s hr.query 1
+execute if score @s hr.query matches -1 run tellraw @s {"translate":"headreg.access.denied","fallback":"没有权限查看这份档案。","color":"yellow"}
+execute if score @s hr.query matches 1 run execute store result storage headreg:scan qarg.id int 1 run scoreboard players get #qid headreg.calc
+execute if score @s hr.query matches 1 run function headreg:api/query_id with storage headreg:scan qarg
+execute if score @s hr.query matches 1 run data remove storage headreg:scan qarg

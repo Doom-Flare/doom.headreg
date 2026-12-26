@@ -264,10 +264,20 @@ export const PATCHES = [
     apply(files, style) {
       // [文件, 原文, 拆成的两行]
       const rewrites = [
+        ['internal/scan_peer_one.mcfunction',
+          '$execute if score #sid headreg.calc matches $(id) run return run scoreboard players add #pc_self headreg.calc 1',
+          ['$execute if score #sid headreg.calc matches $(id) run scoreboard players add #pc_self headreg.calc 1',
+            '$execute if score #sid headreg.calc matches $(id) run return 0']],
+        // 1.20.2 没有 return run。先将重复编号置零，再只给不存在的编号写 1b。
+        ['internal/peer_mark.mcfunction',
+          ['$execute unless data storage headreg:scan draft.ids.i$(id) run return run data modify storage headreg:scan draft.ids.i$(id) set value 1b',
+            '$data modify storage headreg:scan draft.ids.i$(id) set value 0b'].join('\n'),
+          ['$execute if data storage headreg:scan draft.ids.i$(id) run data modify storage headreg:scan draft.ids.i$(id) set value 0b',
+            '$execute unless data storage headreg:scan draft.ids.i$(id) run data modify storage headreg:scan draft.ids.i$(id) set value 1b']],
         ['internal/list_scan.mcfunction',
-          'execute if score #li headreg.calc >= #ln headreg.calc run return run data remove storage headreg:scan larg',
-          ['execute if score #li headreg.calc >= #ln headreg.calc run data remove storage headreg:scan larg',
-            'execute if score #li headreg.calc >= #ln headreg.calc run return 0']],
+          'execute if score #li headreg.calc >= #lend headreg.calc run return run data remove storage headreg:scan larg',
+          ['execute if score #li headreg.calc >= #lend headreg.calc run data remove storage headreg:scan larg',
+            'execute if score #li headreg.calc >= #lend headreg.calc run return 0']],
         ['internal/render_history.mcfunction',
           'execute if score #qi headreg.calc > #qlen headreg.calc run return run data remove storage headreg:scan harg',
           ['execute if score #qi headreg.calc > #qlen headreg.calc run data remove storage headreg:scan harg',

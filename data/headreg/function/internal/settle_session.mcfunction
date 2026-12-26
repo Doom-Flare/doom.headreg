@@ -9,26 +9,19 @@ execute unless score #settle_pending headreg.calc matches 1 run return 0
 data modify storage headreg:data root.working_data.settled set value 1b
 
 scoreboard players operation #sp headreg.calc = @s headreg.play
+execute if score @s hr.pending matches 1 run scoreboard players operation #sp headreg.calc = @s hr.play
 scoreboard players operation #sp headreg.calc -= @s headreg.join_play
 
 scoreboard players operation #tt headreg.calc = @s headreg.last_seen
+# 最新一次单独保存。旧刻按从新到旧排列，最多九次，旧档首个 last_exit_tick 也能接续。
+execute if score @s headreg.last_seen matches 0.. if data storage headreg:data root.prev.last_exit_tick run data modify storage headreg:data root.working_data.older_exit_ticks prepend from storage headreg:data root.prev.last_exit_tick
+execute if data storage headreg:data root.working_data.older_exit_ticks[9] run data remove storage headreg:data root.working_data.older_exit_ticks[9]
+execute if score @s headreg.last_seen matches 0.. store result storage headreg:data root.working_data.last_exit_tick int 1 run scoreboard players get @s headreg.last_seen
 function headreg:internal/clock_from_tick
 
-# 人数旁证：本人 last_seen 与其它已登记玩家是否落在同一时刻（±2 tick）
-#   命中 -> global（同一事件，如关服、全服掉线）；未命中 -> personal/solo
-scoreboard players operation #sid headreg.calc = @s headreg.id
-scoreboard players operation #ttl headreg.calc = #tt headreg.calc
-scoreboard players operation #ttl headreg.calc -= #k2 headreg.calc
-scoreboard players operation #tt2 headreg.calc = #tt headreg.calc
-scoreboard players operation #tt2 headreg.calc += #k2 headreg.calc
-scoreboard players set #glob headreg.calc 0
-scoreboard players set #seen headreg.calc 0
-# 同伴扫描按活跃 id 列表走（storage headreg:ids list），#i 是列表下标，从 0 起
-function headreg:internal/ids_len
-scoreboard players set #i headreg.calc 0
-function headreg:internal/scan_peer
-data remove storage headreg:scan src
-data remove storage headreg:scan cur
+# 使用首次尝试时的同伴统计，重试和管理员补登都沿用同一份。
+scoreboard players operation #seen headreg.calc = @s hr.others
+scoreboard players operation #glob headreg.calc = @s hr.peers
 execute store result storage headreg:data root.working_data.exit_peers int 1 run scoreboard players get #glob headreg.calc
 execute store result storage headreg:data root.working_data.exit_seen int 1 run scoreboard players get #seen headreg.calc
 execute if score #glob headreg.calc matches 1.. run data modify storage headreg:data root.working_data.exit_kind set value "global"
@@ -55,6 +48,7 @@ execute store result storage headreg:data root.working_data.prev_play int 1 run 
 # 故 prev_leave>=1 只能读作「上一次有会话结束记录」，不等于干净退出；
 # prev_clean 是名不副实的旧字段名，语义应理解为「上次结束已落盘」。
 scoreboard players operation #lv headreg.calc = @s headreg.leave
+execute if score @s hr.pending matches 1 run scoreboard players operation #lv headreg.calc = @s hr.leave
 scoreboard players operation #lv headreg.calc -= @s headreg.join_leave
 execute store result storage headreg:data root.working_data.prev_leave int 1 run scoreboard players get #lv headreg.calc
 execute if score #lv headreg.calc matches 1.. run data modify storage headreg:data root.working_data.prev_clean set value 1b

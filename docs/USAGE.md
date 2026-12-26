@@ -1,171 +1,130 @@
-# doom.headreg 使用说明
+# doom.headreg 服主指南
 
-一个纯数据包（不用装 mod），给服务器加两件事：
+[下载和安装](../README.md#给服务器安装) · [查询权限](#谁能查到哪些记录) · [查档和翻页](#查档和翻页) · [登记失败](#进服后没有登记成功) · [时区](#改成北京时间) · [卸载](#清档和卸载)
 
-1. **登记玩家**：谁进过服、什么时候、待了多久、来了几次。
-2. **分辨正版号**：靠玩家皮肤档案里的 `textures` 字段判断，不联网、不查 API。
+以下带 `/` 的命令都在游戏聊天栏里输入。玩家能直接用 `/trigger`，管理命令需要相应权限。文中的 Alex 和编号 8 都是例子。
 
-支持 **1.19.4 ~ 26.3 共 25 个版本**，每个版本都真机跑过。界面还有英文 / 法文 / 西班牙文和简中四份文案（要另装一个小资源包，见第八节）。按你的服务器版本取仓库 `dist/` 里对应的包（README 的「版本支持」表有对照）。有一点要先说明：
+## 从 v1.0.6 升级
 
-> 1.19.4 / 1.20 / 1.20.1 用的是另一套代码（仓库 `legacy/` 目录），能记的东西一样，但差三样：**只能按编号查、不能按名字查**；时间只精确到秒；「上次和谁一起走的」判定会有顺序依赖。其他版本用主线那套。
+备份世界，停服后把旧的 `doom.headreg` 文件夹移出 `datapacks`，再放入解压出的新文件夹。世界目录取决于 `server.properties` 里的 `level-name`。不要把两个版本放在一起。
 
----
+启动后执行 `/datapack list enabled`。如果包只出现在 `/datapack list available` 里，可以执行 `/datapack enable "file/doom.headreg"`。如果两边都找不到，检查 `pack.mcmeta` 是否就在 `datapacks/doom.headreg/` 下。
 
-## 一、装
+升级保留原编号和档案。从升级后的第一次结算开始，数据包会逐次记下离线刻。升级前已丢失的记录无法找回。无需清档，也不用给每个人手动登记。
 
-1. 把对应版本的 `doom.headreg` 文件夹放进 `<服务器目录>/world/datapacks/`。
-2. 服务器里执行 `/reload`（或重启服务器）。
-3. 确认装好了：敲 `/function headreg:api/list`，应回一行 `[headreg] 已登记玩家：`（装失败会刷红字报错，成功时不吭声）。
-4. 想更彻底地自检，跑 `/function headreg:test/run`，主线包看到 `72/72`、legacy 包看到 `13/13` 全过即可。主线套件分 6 段、段间隔 1 tick 续跑，`/function` 之后约 6 tick 才出报告。
-   > 判据读计分板 `#calls` / `#pass` / `#fail headreg.test`（套件用 `tellraw` 上报，不进服务器日志；RCON 只会回 `Running function …`）。
-> **`#done headreg.test` 是完成标志**：全部断言跑完才置 1，开头一律先归零。中途被链长截断、或只手动跑了前几段，都停在 0 —— 外部脚本轮询它比看 `#calls` 是否稳定更可靠（`#stg` 归零也可能是「从没开始过」）。
-   > 套件本身要 8.6 万条命令，超过默认的 `max_command_sequence_length`（65536），所以才拆成 6 段。**不要**为了跑自检去改链长上限。
+## 谁能查到哪些记录
 
-> 只装数据包，不用改 `server.properties`。正版检测在 `online-mode=true` 才有意义（下面会讲）。
+没有设置过查询范围的世界默认只允许自查，旧世界升级后也一样。在游戏中执行 `/data get storage headreg:config access` 可以看当前设置。按需要选一行执行，设置会保留到下次启动。
 
----
+| 想开放的范围 | 管理命令 |
+| --- | --- |
+| 玩家只能查自己 | `/data modify storage headreg:config access set value "self"` |
+| 玩家可以互查 | `/data modify storage headreg:config access set value "public"` |
+| 关闭玩家自助查询 | `/data modify storage headreg:config access set value "admin"` |
 
-## 二、玩家怎么用（不用给 OP）
+`public` 会公开名单和按编号查询的档案，包括登记次数、上次在线时长和已有的历史记录。主线版还会显示 UUID。想让大家只看自己的记录，选 `self` 即可。填错模式名也按 `self` 处理。
 
-进服后自动登记，什么都不用做。想看的时候：
+这里限制的是两条 `/trigger` 命令。即使设为 `admin`，自动登记仍会继续，管理员仍能用 `/function` 查档。
 
-| 想干什么 | 输入 |
-|---|---|
-| 看服务器上有哪些人登记过 | `/trigger headreg.qlist set 1` |
-| 看自己的记录 | `/trigger headreg.query set 1` |
+## 查档和翻页
 
-`qlist` 会给一份名单，每人一行：编号、名字、正版还是离线、上次来的日期。
-`query` 给你自己的：编号、名字、正版状态、第一次来的时间、这一次来的时间、一共登记几次 / 离开几次、上一段在线了多久、你的 UUID、最近 10 段历史（每段的进入 → 离开 → 时长）。
+玩家先输入 `/trigger headreg.qlist set 1`。自查模式会告诉你自己的编号，公开模式会列出名单。假设要查 8 号，就输入 `/trigger headreg.query set 8`。编号从 1 开始。收到“没有权限”时，不能据此判断对方有没有档案。
 
-> 这两个是 `/trigger`，普通玩家就能用，不会给 OP 权限。用完触发器会自动归零，可以反复敲。
+**主线版从 1.20.2 开始。** 公开模式下，把 `/trigger headreg.qlist set 1` 末尾的 `1` 换成 `2` 就能翻页。标题中的 `1 / 3` 表示共三页，当前显示第一页。每页最多检查 20 个编号。清档留下的位置会跳过，后一页的记录不会提前补进来，所以一页可能不足 20 人，甚至只剩标题。输入超出范围的正页码会提示有效范围。
 
----
+| 管理员要查什么 | 主线命令 |
+| --- | --- |
+| 第一页、第二页 | `/function headreg:api/list`、`/function headreg:api/list_page {page:2}` |
+| 自己的档案 | `/function headreg:api/query` |
+| 8 号的档案 | `/function headreg:api/query_id {id:8}` |
+| Alex 的档案 | `/function headreg:api/query_name {name:"Alex"}` |
+| 检查自己的档案是否一致 | `/function headreg:api/audit` |
 
-## 三、管理员命令
-
-| 命令 | 作用 |
-|---|---|
-| `/function headreg:api/register` | 手动给**执行者自己**登记/更新一次（正常进服会自动跑，这个用于调试） |
-| `/function headreg:api/list` | 控制台列出全部登记（`id / 名字 / 正版 / 时间`） |
-| `/function headreg:api/query` | 查执行者自己的完整记录 |
-| `/function headreg:api/query_id {id:10}` | 按编号查 |
-| `/function headreg:api/query_name {name:"Doom_Flare"}` | 按名字查 |
-| `/function headreg:api/clear` | 清掉**执行者自己**的登记记录（编号保留，不会重排） |
-| `/function headreg:api/audit` | 自查：7 项一致性检查，正常就一行绿字，有问题逐条红字列出来 |
-| `/function headreg:test/run` | 跑包内自带的测试（主线 72 个，分 6 段约 6 tick 跑完；legacy 13 个，一次跑完） |
-
-`query_id` / `query_name` 是宏函数，要带参数调用，直接在命令里写 `{id:10}` 或 `{name:"Doom_Flare"}`。
-
----
-
-## 四、它到底记了什么
-
-每个玩家一个数字编号，记录按编号分桶存着。字段大意：
-
-- `name` / `uuid_str`：名字和 UUID（`uuid_str` 是给人看的 `8-4-4-4-12` 形式，由档案里的 4 个 int 现算）
-- `premium`：`1b` = 档案里有皮肤数据（正版环境），`0b` = 没有（离线号 / 无皮肤）
-- `ts_ms` / `date_str`：档案时间戳，以及格式化后的「这次档案被拉取的时间」
-- `first_*`：第一次登记的时间；`now_*` / `date_str`：最近一次
-- `reg_count` / `prev_leave`：登记过几次 / 记录到几次离开
-- `prev_play`：**上一段会话在线了多少 tick**（20 tick = 1 秒）
-- `last_leave_sec`：上一段离开的墙上时间（秒）
-- `history[]`：最近 **10** 段会话，每段含进入时刻、离开时刻、时长（秒），超过 10 段自动丢最旧的
-- `exit_kind`：上次是怎么结束的 —— `solo`（一个人）、`personal`（别人还在）、`global`（大家一起走/关服）
-
-另外有一张「名字 → 编号」的索引表，所以能按名字查；删档时索引会一起回收。
-
----
-
-## 五、做不到的事（先说明白，免得踩坑）
-
-1. **不知道你是怎么退出的**（正常退出 / 掉线 / 被踢，数据包里分不出来）。
-2. **离开时刻是推算的**，不是当场记的：离开那一刻没有命令能执行，所以下次进服时才补算，误差来自「档案时间戳 → 真正进服」之间的几秒（实测 1–4 秒）。时长本身是准的（用原版 `play_time` 差值，离开就冻结）。
-3. **`premium=1b` 只代表档案里有皮肤数据**，不等于「这个人买过游戏」：签名不会校验，理论上可伪造；离线模式下所有人都是 `0b`。
-4. **纯离线服没有时间**：数据包里没有取墙钟的手段，必须靠一个正版档案的时间戳来「对表」。一个正版玩家都没来过，就只记次数和时长，不写日期、不写历史。反过来，只要来过一次正版，之后所有人（包括离线号）时间就都正常了。
-5. **历史最多 10 段**，超出丢最旧的；`duration` 与「离开减进入」可能差 1 秒（取整）。
-6. 服务器**重启**不会把历史时刻算错——上一轮的时钟锚点会被留档，重启前结束的那一段仍然按当时的时间算（这条是 10-18 修掉的，早于此版本的包没这能力）。
-7. 时钟只往**前**校正，不会往回拨。服务器时钟比真实时间快的话它自己修不回来：包内判断的依据是玩家档案里的 Mojang 时间戳，而那个值有缓存、偶尔会偏旧，允许回拨就会把本来准的时钟拉坏。
-8. 停服的那段时间是**不算数**的。包内计时靠游戏 tick，服务器关着就没有 tick，所以停 34 秒再开，时钟就落后 34 秒，等下一次有正版玩家进服才补回来。
-9. **查一个历史攒满 10 段的玩家，单次查询实测 716 条命令**（默认上限 6.5536 万，占 1.1%）。v1.0.5 及更早这里是 6.2 万条、余量只剩 4.8% —— 差别来自 v1.0.6 把日期换算的起算年从 1970 抬到了时间戳所在年代，现在满历史与零历史的开销基本相同。
-
----
-
-## 六、常见问题
-
-**Q：敲 `/trigger headreg.qlist` 没反应？**
-A：要写 `set 1`，即 `/trigger headreg.qlist set 1`。另外首次装包后需要有人进服触发一次初始化的 tick。
-
-**Q：名单里时间显示 `-`？**
-A：这个人是离线号（没有皮肤档案），或者服务器还没被任何正版档案「对过表」。
-
-**Q：`api/audit` 报红字？**
-A：那是真问题，把红字原文发出来。常见的两类：索引和档案对不上（手改过 storage）、已结算却缺 `prev_play`（数据被外部工具改坏）。
-
-**Q：想清空重来？**
-A：逐个玩家 `/function headreg:api/clear`；要彻底清，停服删 `world/datapacks/doom.headreg` 并清掉存档里的 `headreg:*` 计分板与 storage（或用新世界）。
-
-**Q：会不会卡？**
-A：常态开销很小：每 tick 三次遍历在线玩家（查新进服 / 判断重连 / 刷 `last_seen`），人少时就是几条命令；注册那一刻才做重活（一次 base64 解码，约 200 条命令，一次性）。自测用例是手动跑的（主线 72 条、legacy 13 条），不会自动执行。
-
----
-
-## 七、时区
-
-包里的时间默认按 UTC 写。人在国内的话，把服务器时区切成 `shanghai`，所有人看到的就都是北京时间，不用自己加 8 小时。
-
-```mcfunction
-function headreg:api/tz                       # 看现在是什么时区、偏移多少、是不是夏令时
-function headreg:api/tz_set {tz:"shanghai"}   # 切成北京时间
-```
-
-能直接用的名字有 10 个：`utc` · `shanghai` · `tokyo` · `kolkata` · `nepal` · `london` · `paris` · `new_york` · `los_angeles` · `sydney`。
-
-伦敦、巴黎、纽约、洛杉矶、悉尼这五个会自动处理夏令时。到了切换那天，偏移自己变，不用你再动。
-
-切完之后旧记录要重算一遍，每 tick 处理一条。人少的话几秒就完；人多的话刚切完去查，可能还有几条显示的是旧时区，稍等一下再查。
-
-名字打错不会出事：`tz_set` 先检查名字，认不出来就回一行红字，时区原样不动。
-
-想加一个没有的时区，比如 +5:30：
-
-```mcfunction
-data merge storage headreg:tz {p:{"myzone":{b:19800,d:0b,r:"none"}}}
-function headreg:api/tz_set {tz:"myzone"}
-```
-
-`b` 是偏移多少秒（+5:30 = 19800），`d` 是有没有夏令时，`r` 是跟哪套规则（`none` / `eu` / `us` / `au`）。自己加的条目重启和 `/reload` 都不会丢。
-
----
-
-## 八、想让界面显示英文 / 法文 / 西班牙文
-
-数据包本身只带中文文案。想要别的语言，另外装这个资源包：
+结果发给执行命令的玩家。在服务端控制台输入下面这行，在线的 Alex 会看到 8 号的档案。请把 Alex 换成有权查看记录的接收者。
 
 ```text
-dist/doom.headreg-resourcepack.zip
+execute as Alex run function headreg:api/query_id {id:8}
 ```
 
-**单人 / 局域网**：把 zip 放进 `.minecraft/resourcepacks/`（不要解压），然后在「选项 → 资源包」里启用。这个 zip 的内层不带顶层目录，`pack.mcmeta` 就在 zip 根 —— 多套一层游戏就不认，会报 `Missing metadata in pack …`。注意数据包 zip 正好相反（它带一层 `doom.headreg/`，是解压用的），两种包别混。
+**1.19.4、1.20 和 1.20.1** 会一次显示完整名单。管理员按编号查询时要分两步，在游戏里连续输入下面两行。第一行设置的是共用查询编号，期间有其他查询时可能被改写。
 
-**专用服务器**：把 zip 放到服务器能访问的直链上，在 `server.properties` 里写：
-
-```properties
-resource-pack=https\://你的地址/doom.headreg-resourcepack.zip
-resource-pack-sha1=<zip 的 SHA-1，小写，可以留空>
-resource-pack-id=<一个 UUID，例如 7b1a2c3d-4e5f-4a6b-8c9d-0e1f2a3b4c5d>
-resource-pack-prompt={"text":"安装 doom.headreg 文案包以显示你自己的语言","color":"yellow"}
+```mcfunction
+/scoreboard players set #qid headreg.calc 8
+/function headreg:api/query_id
 ```
 
-- `.properties` 里的 `:` 必须转义成 `\:`，URL 协议冒号和 prompt 里的 JSON 冒号都算。
-- `resource-pack-id` 必须是合法 UUID，写字符串会报 `Failed to parse … into UUID`。
-- `resource-pack-sha1` 填错不会挡住玩家，但服务端日志会刷一条 `ERROR` + `IllegalStateException … requested: server_resource_pack`。
-- 想让玩家必须装，再加 `require-resource-pack=true` —— 拒绝的玩家会被直接踢出。
-- 改完要重启服务器，这几项不吃 `/reload`。
+这三个版本没有按名字查询、分页和切换时区的命令。玩家仍可使用上面的两条 `/trigger`。
 
-不装也完全没问题，中文照常显示。装了之后，客户端语言是英文 / 法文 / 西班牙文 / 简中的玩家会自动看到对应语言；哪条没翻到就退回中文，不会出现 `headreg.field.zone` 这种键名。
+## 进服后没有登记成功
 
----
+读取玩家头颅失败时，数据包会在玩家在线期间每隔 20 个游戏刻重试一次，最多再试五次。Alex 登记失败不会占用其他人的重试次数。
 
-## 九、卸载
+```mcfunction
+/scoreboard players get Alex hr.tries
+```
 
-删掉 `world/datapacks/doom.headreg`，`/reload`。存档里留下的 `headreg:*` 计分板与 storage 不影响游戏，想干净就一并清掉。
+成功后计数归零。读到 6 说明首轮和五次重试都已失败。这时先确认主世界的中转区块仍在加载，带有 `headreg.display` 标签的物品展示实体还在。下面两条命令只做检查。
+
+```mcfunction
+/execute in minecraft:overworld run forceload query 1184704 1184704
+/execute in minecraft:overworld if entity @e[type=minecraft:item_display,tag=headreg.display,limit=1]
+```
+
+修复后，让 Alex 重新进服，或在他在线时执行 `/execute as Alex run function headreg:api/register`。查档用 `query` 即可。每次成功调用 `register` 都会增加登记次数，即使玩家没有重新登录。
+
+## 时间和离线记录怎么算
+
+**时长和日期来自两处。** 上次在线时长取自游戏内的游玩时间统计，`prev_play` 的单位是游戏刻，按每 20 刻折算一秒。主线版在下次进服时先记下结算需要的数值。哪怕登记要重试，等待的时间也不会算到上一次。
+
+日期需要从玩家皮肤档案中取得有效时间戳。档案可能来自缓存，显示的档案时间与实际进服时间会有差别。服务器用游戏刻推算之后的时间，停服期间计时会暂停，后续读到较新的有效时间戳才能向前校正。一直没有可用时间戳的世界可以记录时长，但不会凭空补出带日期的历史。
+
+**两个“十次”分别回答不同的问题。**
+
+- `history` 最多保留十段有起止时间的会话。玩家查档时看到的是这组记录。
+- 主线的 `last_exit_tick` 和 `older_exit_ticks` 合计保留最近十次结算的离线刻。它们用于判断同一批离开的玩家，即使没有可用的日历时间也能比较。
+
+例如，Alex 和 Sam 一起掉线，Alex 先回来，之后又断线几次。只要最初的那次离线刻还在，Sam 回来时仍能找到 Alex。等 Alex 第十一次结算后，最早那次已经被挤出记录，Sam 可能就找不到这位同伴了。
+
+主线按最后观察到的游戏刻比较，前后相差不超过两刻就算相近。`exit_seen` 统计扫描到的其他有名字的档案条目，`exit_peers` 统计其中命中的条目。重复编号会影响计数，两者都不能当作当时的在线人数。
+
+| `exit_kind` | 这次结算能看出什么 |
+| --- | --- |
+| `global` | 至少找到一条离开时间相近的其他记录 |
+| `personal` | 有其他记录可供比较，未找到时间相近的记录 |
+| `solo` | 没有其他记录可供比较 |
+
+只凭这些值无法区分关服、主动退出、被踢和网络中断。旧版只参考最近结算的两条记录，结果还会受重连顺序影响。
+
+**关于皮肤信息**　部分游戏提示把 `premium` 写成“正版”。实际判断条件是档案里是否有 `textures` 字段。数据包不核验签名，不能凭它判定账号所有权或授予权限。
+
+## 改成北京时间
+
+主线默认使用 UTC。第一条命令查看当前时区，第二条切换为北京时间，所有玩家共用这个设置。
+
+```mcfunction
+/function headreg:api/tz
+/function headreg:api/tz_set {tz:"shanghai"}
+```
+
+内置时区有 `utc`、`shanghai`、`tokyo`、`kolkata`、`nepal`、`london`、`paris`、`new_york`、`los_angeles` 和 `sydney`。后五个按各自规则处理夏令时。切换后，旧档案每刻更新一条，人数多时要等一会儿。
+
+## 清档和卸载
+
+`/function headreg:api/clear` 只清除执行者自己的档案，保留编号。清档前先备份世界。再次登记会从新记录开始，原编号可以重新出现在名单里，位置可能改变。
+
+只想停用时，停服后把 `doom.headreg` 文件夹移出 `datapacks` 再启动。原有档案、计分板、展示实体和强加载设置可能仍留在世界里。先确认是否还要恢复使用，以及其他数据包是否共用该区块，再决定是否清理。
+
+## 测试范围与构建
+
+v1.1.0 的主线逻辑在 Java 版 1.20.2、1.20.4、1.20.5、1.21.6 和 26.3 的隔离服上做过回归。五个版本各通过 72 项包内自检。1.20.4 和 1.20.5 分别检查了旧式头颅 NBT 和物品组件，使用离线测试账号，纹理时间戳另用构造样本验证。其他目标版本按构建清单提供，未在本轮逐个启动。
+
+要复查，请在测试世界里执行 `/function headreg:test/run`。等 `/scoreboard players get #done headreg.test` 返回 1，再读 `#calls`、`#pass` 和 `#fail`。主线预期 72 项，旧版预期 13 项。线上排查单份档案可用 `/function headreg:api/audit`，它只检查执行者的档案，不会自动修复。
+
+从仓库根目录执行以下命令可重建发行包并完成静态检查。第一条会写入 `dist/`。每份压缩包对应的版本和校验值见同次发布的 `manifest.json` 和 `SHA256SUMS.txt`。
+
+```sh
+node .github/tools/build_variants.mjs
+node .github/tools/check_leak.mjs
+node .github/tools/check_pack.mjs
+node .github/tools/check_dist.mjs
+```

@@ -11,3 +11,6 @@ scoreboard players enable @a headreg.qlist
 function headreg:internal/ensure_display
 # load 时世界还没开始走 tick，time query gametime 读到 0，故延后 1 tick 再打卡
 schedule function headreg:internal/mark_boot 1t replace
+
+execute unless data storage headreg:meta access1 run function headreg:internal/setup_access
+execute unless data storage headreg:config access run data modify storage headreg:config access set value "self"

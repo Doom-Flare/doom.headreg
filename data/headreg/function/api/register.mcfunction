@@ -4,6 +4,8 @@
 
 # 0) 只服务玩家：非玩家实体不分配 id（避免白吃号）
 execute unless entity @s[type=minecraft:player] run return 0
+# 本次登记单独确认编号。手动登记或重试可能跳过同伴扫描，不能沿用上次的计数。
+scoreboard players set #pc_self headreg.calc 0
 
 # 1) 保证有稳定数字 id（记分板 headreg.id 的 @s）
 execute unless score @s headreg.id matches 1.. run function headreg:internal/assign_id
@@ -20,10 +22,14 @@ function headreg:internal/snapshot_prev with storage headreg:data root
 data remove storage headreg:data root.target_id
 
 # 2) 抓头颅并读回 profile（全部在 overworld 执行，避免执行者在其它维度时选不到中转实体）
+scoreboard players set #settle_pending headreg.calc 0
+execute if score @s hr.pending matches 1 run scoreboard players set #settle_pending headreg.calc 1
+execute if score #settle_pending headreg.calc matches 1 if data storage headreg:data root.prev unless score @s hr.peers matches 0.. run function headreg:internal/capture_peers
+scoreboard players set #found headreg.calc 0
 function headreg:internal/grab_head
 
 # 3) 读失败早退（拆两行：不依赖 `return run` 的返回值语义）
-execute if score #found headreg.calc matches 0 run function headreg:internal/report_fail
+execute if score #found headreg.calc matches 0 run function headreg:internal/register_failed
 execute if score #found headreg.calc matches 0 run data remove storage headreg:data root.prev
 execute if score #found headreg.calc matches 0 run return 0
 
@@ -36,9 +42,12 @@ execute store result storage headreg:data root.working_data.fetched_at long 1 ru
 # 5) 正版判定 + 时间戳提取
 function headreg:internal/classify
 
-# 5b) 派生字段：可读日期 + UUID 字符串（非正版会落成 "-"）
+# 5b) 抓头成功后才尝试复用旧 UUID。核对失败或首次登记仍从本次 profile 生成。
 function headreg:internal/format_time
-function headreg:internal/build_uuid
+scoreboard players set #uuid_ok headreg.calc 0
+execute if data storage headreg:data root.prev.uuid_str if data storage headreg:data root.prev.id if data storage headreg:data root.working_data.id run function headreg:internal/reuse_uuid
+data remove storage headreg:tmp uuid_check
+execute unless score #uuid_ok headreg.calc matches 1 run function headreg:internal/build_uuid
 
 # 5b2) 服务器时钟：拿本次档案时间做锚点（只向前校正），再渲染「现在」
 function headreg:internal/clock_anchor
@@ -53,6 +62,16 @@ execute if data storage headreg:data root.prev.reg_count run data modify storage
 # 会话结算结果：上次离开（估算 epoch 秒）与上一段在线 tick 数
 execute if data storage headreg:data root.prev.last_leave_sec run data modify storage headreg:data root.working_data.last_leave_sec set from storage headreg:data root.prev.last_leave_sec
 execute if data storage headreg:data root.prev.prev_play run data modify storage headreg:data root.working_data.prev_play set from storage headreg:data root.prev.prev_play
+# 离线刻独立于秒级 history。手动刷新只继承，结算成功时才推进一次。
+execute if data storage headreg:data root.prev.older_exit_ticks[0] unless data storage headreg:data root.prev.older_exit_ticks[9] run data modify storage headreg:data root.working_data.older_exit_ticks set from storage headreg:data root.prev.older_exit_ticks
+# 在线手动刷新没有新会话可结算。整体写回时保留上次分类和离开记录。
+execute if score #settle_pending headreg.calc matches 0 if data storage headreg:data root.prev.last_exit_tick run data modify storage headreg:data root.working_data.last_exit_tick set from storage headreg:data root.prev.last_exit_tick
+execute if score #settle_pending headreg.calc matches 0 if data storage headreg:data root.prev.settled run data modify storage headreg:data root.working_data.settled set from storage headreg:data root.prev.settled
+execute if score #settle_pending headreg.calc matches 0 if data storage headreg:data root.prev.prev_clean run data modify storage headreg:data root.working_data.prev_clean set from storage headreg:data root.prev.prev_clean
+execute if score #settle_pending headreg.calc matches 0 if data storage headreg:data root.prev.prev_leave run data modify storage headreg:data root.working_data.prev_leave set from storage headreg:data root.prev.prev_leave
+execute if score #settle_pending headreg.calc matches 0 if data storage headreg:data root.prev.exit_kind run data modify storage headreg:data root.working_data.exit_kind set from storage headreg:data root.prev.exit_kind
+execute if score #settle_pending headreg.calc matches 0 if data storage headreg:data root.prev.exit_seen run data modify storage headreg:data root.working_data.exit_seen set from storage headreg:data root.prev.exit_seen
+execute if score #settle_pending headreg.calc matches 0 if data storage headreg:data root.prev.exit_peers run data modify storage headreg:data root.working_data.exit_peers set from storage headreg:data root.prev.exit_peers
 # 历史会话：整段继承。push_data 是整体覆盖 data，不继承的话每次只剩本次这一条。
 execute if data storage headreg:data root.prev.history run data modify storage headreg:data root.working_data.history set from storage headreg:data root.prev.history
 execute unless data storage headreg:data root.working_data.first_ts_ms run function headreg:internal/snapshot_first
@@ -64,7 +83,10 @@ scoreboard players set #settle_pending headreg.calc 0
 # 5c2b) 会话基线：必须在 settle 之后（要用旧基线算上段时长）、report_ok 之前（否则「本次在线」显示的是上段时长）
 scoreboard players operation @s headreg.join_play = @s headreg.play
 scoreboard players operation @s headreg.join_leave = @s headreg.leave
-scoreboard players operation @s headreg.last_seen = #gt headreg.calc
+execute if score @s hr.play matches 0.. run scoreboard players operation @s headreg.join_play = @s hr.play
+execute if score @s hr.leave matches 0.. run scoreboard players operation @s headreg.join_leave = @s hr.leave
+# 手动调用不经过 tick 末尾的统一写回，保留立即更新。
+execute unless score #auto_reg headreg.calc matches 1 run scoreboard players operation @s headreg.last_seen = #gt headreg.calc
 
 # 5d) 登记次数累加
 scoreboard players set #rc headreg.calc 0
@@ -89,6 +111,7 @@ data modify storage headreg:diag root.step set value 6
 data modify storage headreg:diag root.pushed set value 1b
 
 # 7) 回报
+function headreg:internal/registered
 function headreg:internal/report_ok
 
 # 8) 收尾：清掉本轮的临时草稿（只留分桶里的归档数据）
