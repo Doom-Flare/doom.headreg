@@ -1,7 +1,7 @@
 # 只在待结算且有旧档案时采集一次。读头失败后，不能再拿同伴的新在线刻重算。
 scoreboard players operation #tt headreg.calc = @s headreg.last_seen
-# 人数旁证：本人 last_seen 与其它已登记玩家是否落在同一时刻（±2 tick）
-#   命中 -> global（同一事件，如关服、全服掉线）；未命中 -> personal/solo
+# 比较离线时间：其他记录是否落在本人离线刻前后两刻内
+#   global 表示找到时间相近的记录，不能据此推断原因。无匹配为 personal，无可比档案为 solo。
 scoreboard players operation #sid headreg.calc = @s headreg.id
 # 只在本批自动登记、索引完整且有可靠旧刻时尝试复用。手动登记沿用原扫描。
 scoreboard players set #pc_use headreg.calc 0

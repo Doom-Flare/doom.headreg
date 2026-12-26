@@ -2,7 +2,7 @@
 # 用法：execute as <player> run function headreg:api/register
 # 前置：@s 为玩家；load 已建表（headreg.calc / headreg.id / headreg.next / headreg.rec / headreg.last_seen）
 # 后置：root.<编号>.data 已写（含本次 history 段）；headreg:tmp cur/prev/prof/session/seg 已清
-# 流程：只服务玩家 → 分配编号 → 自愈中转实体 → 读旧记录并快照到 prev → 抓头颅 → 默认值 → 正版判定
+# 流程：只服务玩家 → 分配编号 → 自愈中转实体 → 读旧记录并快照到 prev → 抓头颅 → 默认值 → 检查皮肤纹理字段
 #      → 时钟校正 → 继承只写一次/累计字段 → 结算上一段 → 会话基线 → 登记数 +1 → 写回 → 追加历史 → 回报
 # 与主线的差异（§4）：没有 uuid_str / date_str / ts_ms / fetched_at，字符串一律改整数秒；
 #   legacy 没有索引，故 push_data 之后不调 put_index。
@@ -14,7 +14,7 @@ execute unless entity @s[type=minecraft:player] run scoreboard players set #abor
 #    上界写 1023 而不是 assign_id 注释里的 1024：分桶是 0..15 × 0..63，只覆盖 1..1023，
 #    id=1024 会算成 16 号桶（不存在）而静默写不进去，宁可在门口拒绝。
 execute if score #abort headreg.calc matches 0 unless score @s headreg.id matches 1.. run function headreg:internal/assign_id
-execute if score #abort headreg.calc matches 0 unless score @s headreg.id matches 1..1023 run tellraw @s [{"text":"[headreg] ","color":"dark_gray"},{"translate":"headreg.register.id_exhausted","fallback":"编号已用尽（上限 1023），本次不登记。","color":"red"}]
+execute if score #abort headreg.calc matches 0 unless score @s headreg.id matches 1..1023 run tellraw @s [{"text":"[headreg] ","color":"dark_gray"},{"translate":"headreg.register.id_exhausted","fallback":"可用编号已用完（上限 1023），本次未登记。","color":"red"}]
 execute if score #abort headreg.calc matches 0 unless score @s headreg.id matches 1..1023 run scoreboard players set @s headreg.id 0
 execute if score #abort headreg.calc matches 0 unless score @s headreg.id matches 1..1023 run scoreboard players set #abort headreg.calc 1
 
@@ -45,7 +45,7 @@ execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prof.
 execute if score #abort headreg.calc matches 0 run data remove storage headreg:tmp cur.id
 execute if score #abort headreg.calc matches 0 run data remove storage headreg:tmp cur.properties
 
-# 7) 正版判定 + 档案时刻
+# 7) 检查皮肤纹理字段 + 档案时刻
 #    #prem / #ts_sec 先归零：classify 若提前中止，不能读到上一轮的残留（否则会把旧档案时刻当成本次的）。
 execute if score #abort headreg.calc matches 0 run scoreboard players set #prem headreg.calc 0
 execute if score #abort headreg.calc matches 0 run scoreboard players set #ts_sec headreg.calc 0

@@ -17,16 +17,16 @@ execute if data storage headreg:tmp tzp store result score #tzb headreg.calc run
 data remove storage headreg:tmp tzp
 execute if score #sec headreg.calc matches 1.. run scoreboard players operation #ts headreg.calc = #sec headreg.calc
 execute if score #sec headreg.calc matches 1.. run function headreg:internal/tz_apply
-tellraw @s [{"text":"[headreg] ","color":"dark_gray"},{"translate":"headreg.tz.header","fallback":"时区 preset","color":"gold"}]
-tellraw @s [{"translate":"headreg.tz.current","fallback":"  当前: ","color":"gray"},{"nbt":"tz","storage":"headreg:config","color":"white"}]
-tellraw @s [{"translate":"headreg.tz.base","fallback":"  基准偏移: ","color":"gray"},{"score":{"name":"#tzb","objective":"headreg.calc"},"color":"aqua"},{"translate":"headreg.tz.reg_hit","fallback":" 秒   命中注册表: ","color":"gray"},{"score":{"name":"#tzok","objective":"headreg.calc"},"color":"green"},{"translate":"headreg.tz.reg_hint","fallback":"   （注册表见 storage headreg:tz）","color":"dark_gray"}]
-execute if score #tzok headreg.calc matches 0 run tellraw @s [{"translate":"headreg.tz.unknown","fallback":"  ⚠ preset 名字不在注册表里，已按 UTC 渲染；改回可用名字见 /function headreg:api/tz_set","color":"red"}]
-execute if score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.offset","fallback":"  实际偏移: ","color":"gray"},{"score":{"name":"#off","objective":"headreg.calc"},"color":"aqua"},{"translate":"headreg.tz.dst","fallback":" 秒   夏令时: ","color":"gray"},{"score":{"name":"#tzdst","objective":"headreg.calc"},"color":"yellow"},{"translate":"headreg.tz.dst_hint","fallback":"  （1 = 正在夏令时，0 = 标准时 / 该 preset 不适用）","color":"dark_gray"}]
-execute if score #sec headreg.calc matches 1.. if score #tzdst headreg.calc matches 1 run tellraw @s [{"translate":"headreg.tz.dst_on","fallback":"  → 处于夏令时，实际偏移 = 基准偏移 + 3600 秒","color":"green"}]
-execute unless score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.offset_pending","fallback":"  实际偏移: 待服务器时钟锚定后才能判定（夏令时同理）","color":"yellow"}]
-execute unless score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.now_pending","fallback":"  现在: 服务器时钟还没锚定，无法推算；等下一次登记后自动可用","color":"yellow"}]
+tellraw @s [{"text":"[headreg] ","color":"dark_gray"},{"translate":"headreg.tz.header","fallback":"时区设置","color":"gold"}]
+tellraw @s [{"translate":"headreg.tz.current","fallback":"  当前时区 ","color":"gray"},{"nbt":"tz","storage":"headreg:config","color":"white"}]
+tellraw @s [{"translate":"headreg.tz.base","fallback":"  标准时差 ","color":"gray"},{"score":{"name":"#tzb","objective":"headreg.calc"},"color":"aqua"},{"translate":"headreg.tz.reg_hit","fallback":" 秒   已识别时区（1 是，0 否） ","color":"gray"},{"score":{"name":"#tzok","objective":"headreg.calc"},"color":"green"},{"translate":"headreg.tz.reg_hint","fallback":"  （可用时区见 headreg:tz 的 lst）","color":"dark_gray"}]
+execute if score #tzok headreg.calc matches 0 run tellraw @s [{"translate":"headreg.tz.unknown","fallback":"  无法识别当前时区，暂按 UTC 显示。","color":"red"}]
+execute if score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.offset","fallback":"  当前时差 ","color":"gray"},{"score":{"name":"#off","objective":"headreg.calc"},"color":"aqua"},{"translate":"headreg.tz.dst","fallback":" 秒   夏令时 ","color":"gray"},{"score":{"name":"#tzdst","objective":"headreg.calc"},"color":"yellow"},{"translate":"headreg.tz.dst_hint","fallback":"  （1 表示已启用，0 表示未启用）","color":"dark_gray"}]
+execute if score #sec headreg.calc matches 1.. if score #tzdst headreg.calc matches 1 run tellraw @s [{"translate":"headreg.tz.dst_on","fallback":"  已计入夏令时，时差比标准时间多一小时。","color":"green"}]
+execute unless score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.offset_pending","fallback":"  缺少有效时间戳，暂时无法确定当前时差和夏令时状态。","color":"yellow"}]
+execute unless score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.now_pending","fallback":"  还没有可供校时的档案时间。","color":"yellow"}]
 execute if score #sec headreg.calc matches 1.. run function headreg:internal/render_date
-execute if score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.now_local","fallback":"  现在(本地): ","color":"gray"},{"nbt":"date","storage":"headreg:tmp","color":"aqua"}]
-execute if score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.epoch","fallback":"  epoch 秒: ","color":"gray"},{"score":{"name":"#sec","objective":"headreg.calc"},"color":"white"},{"translate":"headreg.tz.shifted","fallback":"   叠加偏移后: ","color":"gray"},{"score":{"name":"#tso","objective":"headreg.calc"},"color":"white"}]
+execute if score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.now_local","fallback":"  当前时间（所选时区） ","color":"gray"},{"nbt":"date","storage":"headreg:tmp","color":"aqua"}]
+execute if score #sec headreg.calc matches 1.. run tellraw @s [{"translate":"headreg.tz.epoch","fallback":"  Unix 时间戳（秒） ","color":"gray"},{"score":{"name":"#sec","objective":"headreg.calc"},"color":"white"},{"translate":"headreg.tz.shifted","fallback":"   加上时差后（秒） ","color":"gray"},{"score":{"name":"#tso","objective":"headreg.calc"},"color":"white"}]
 data remove storage headreg:tmp date
 data remove storage headreg:tmp tzp

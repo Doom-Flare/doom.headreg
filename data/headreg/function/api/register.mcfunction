@@ -1,6 +1,6 @@
 # headreg:api/register —— 对执行者玩家做一次注册
 # 用法：execute as <player> run function headreg:api/register
-# 流程：抓头颅 -> 判正版(properties.textures) -> base64 解码取时间戳 -> 入分桶 -> tellraw
+# 流程：抓头颅 -> 检查皮肤纹理字段 -> base64 解码取时间戳 -> 入分桶 -> tellraw
 
 # 0) 只服务玩家：非玩家实体不分配 id（避免白吃号）
 execute unless entity @s[type=minecraft:player] run return 0
@@ -39,7 +39,7 @@ data modify storage headreg:data root.working_data.ts_ms set value "0"
 data modify storage headreg:data root.working_data.ts_sec set value "0"
 execute store result storage headreg:data root.working_data.fetched_at long 1 run time query gametime
 
-# 5) 正版判定 + 时间戳提取
+# 5) 检查皮肤纹理字段 + 时间戳提取
 function headreg:internal/classify
 
 # 5b) 抓头成功后才尝试复用旧 UUID。核对失败或首次登记仍从本次 profile 生成。

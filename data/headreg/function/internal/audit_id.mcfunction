@@ -13,7 +13,7 @@ $scoreboard players set #id headreg.audit $(id)
 # 1) history 最多 10 段
 scoreboard players add #n headreg.audit 1
 $execute if data storage headreg:data root.$(id).data.history[10] run scoreboard players add #bad headreg.audit 1
-$execute if data storage headreg:data root.$(id).data.history[10] run tellraw @s [{"translate":"headreg.audit.err.history_overflow","fallback":"[audit] ✗ history 超过 10 段","color":"red"}]
+$execute if data storage headreg:data root.$(id).data.history[10] run tellraw @s [{"translate":"headreg.audit.err.history_overflow","fallback":"[audit] 在线记录 history 超过 10 段。","color":"red"}]
 
 # 2) 末段自洽：in_sec < out_sec，且 dur_sec == out_sec - in_sec（容差 ±1 秒）
 scoreboard players add #n headreg.audit 1
@@ -26,31 +26,31 @@ $execute if data storage headreg:data root.$(id).data.history[0] run function he
 scoreboard players add #n headreg.audit 1
 $execute store result score #l headreg.audit run data get storage headreg:data root.$(id).data.last_leave_sec
 $execute if data storage headreg:data root.$(id).data.last_leave_sec if data storage headreg:data root.$(id).data.history[0] if score #b headreg.audit > #l headreg.audit run scoreboard players add #bad headreg.audit 1
-$execute if data storage headreg:data root.$(id).data.last_leave_sec if data storage headreg:data root.$(id).data.history[0] if score #b headreg.audit > #l headreg.audit run tellraw @s [{"translate":"headreg.audit.err.out_after_leave","fallback":"[audit] ✗ 末段 out_sec 晚于 last_leave_sec","color":"red"}]
+$execute if data storage headreg:data root.$(id).data.last_leave_sec if data storage headreg:data root.$(id).data.history[0] if score #b headreg.audit > #l headreg.audit run tellraw @s [{"translate":"headreg.audit.err.out_after_leave","fallback":"[audit] 最后一段记录的结束时间晚于上次离开时间。","color":"red"}]
 
 # 4) 已结算的档案：exit_kind 必须是 personal / global / solo 之一
 scoreboard players add #n headreg.audit 1
 $execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data{exit_kind:"personal"} unless data storage headreg:data root.$(id).data{exit_kind:"global"} unless data storage headreg:data root.$(id).data{exit_kind:"solo"} run scoreboard players add #bad headreg.audit 1
-$execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data{exit_kind:"personal"} unless data storage headreg:data root.$(id).data{exit_kind:"global"} unless data storage headreg:data root.$(id).data{exit_kind:"solo"} run tellraw @s [{"translate":"headreg.audit.err.exit_kind","fallback":"[audit] ✗ exit_kind 取值非法（已结算却给了非法值）","color":"red"}]
+$execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data{exit_kind:"personal"} unless data storage headreg:data root.$(id).data{exit_kind:"global"} unless data storage headreg:data root.$(id).data{exit_kind:"solo"} run tellraw @s [{"translate":"headreg.audit.err.exit_kind","fallback":"[audit] 离线分类 exit_kind 无效。","color":"red"}]
 
-# 5) 已结算的档案必须有上段时长，或明确标了「关服回档」
+# 5) 已结算的档案必须有上段时长，prev_clean 为 0 时不检查此项
 scoreboard players add #n headreg.audit 1
 $execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data.prev_play unless data storage headreg:data root.$(id).data{prev_clean:0b} run scoreboard players add #bad headreg.audit 1
-$execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data.prev_play unless data storage headreg:data root.$(id).data{prev_clean:0b} run tellraw @s [{"translate":"headreg.audit.err.missing_prev_play","fallback":"[audit] ✗ 已结算但没有 prev_play（且未标关服回档）","color":"red"}]
+$execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data.prev_play unless data storage headreg:data root.$(id).data{prev_clean:0b} run tellraw @s [{"translate":"headreg.audit.err.missing_prev_play","fallback":"[audit] 上次会话已结算，但缺少在线时长 prev_play。","color":"red"}]
 
 # 6) 索引一致：index[名字] 必须回指同一个 id
 scoreboard players add #n headreg.audit 1
 $data modify storage headreg:audit look.name set from storage headreg:data root.$(id).data.name
 execute if data storage headreg:audit look.name run function headreg:internal/audit_index with storage headreg:audit look
 execute unless data storage headreg:audit look.name run scoreboard players add #bad headreg.audit 1
-execute unless data storage headreg:audit look.name run tellraw @s [{"translate":"headreg.audit.err.no_name","fallback":"[audit] ✗ 档案里没有 name 字段","color":"red"}]
+execute unless data storage headreg:audit look.name run tellraw @s [{"translate":"headreg.audit.err.no_name","fallback":"[audit] 档案缺少玩家名 name。","color":"red"}]
 
-# 7) last_leave_sec 必须是正整数（已结算且正版：正版才有服务器时钟，离线服缺字段是正常现象）
+# 7) 有纹理字段且已结算时，检查 last_leave_sec 是否为正整数
 scoreboard players add #n headreg.audit 1
 $execute if data storage headreg:data root.$(id).data{settled:1b,premium:1b} unless score #l headreg.audit matches 1.. run scoreboard players add #bad headreg.audit 1
-$execute if data storage headreg:data root.$(id).data{settled:1b,premium:1b} unless score #l headreg.audit matches 1.. run tellraw @s [{"translate":"headreg.audit.err.premium_no_leave","fallback":"[audit] ✗ 正版档案已结算却没有 last_leave_sec","color":"red"}]
+$execute if data storage headreg:data root.$(id).data{settled:1b,premium:1b} unless score #l headreg.audit matches 1.. run tellraw @s [{"translate":"headreg.audit.err.premium_no_leave","fallback":"[audit] 档案含皮肤纹理，结算后的离开时间 last_leave_sec 缺失或无效。","color":"red"}]
 
 # 汇总
-execute if score #bad headreg.audit matches 0 run tellraw @s [{"translate":"headreg.audit.ok.all","fallback":"[audit] ✓ 7 项全过（无历史段时跳过段内检查）","color":"green"}]
-execute unless score #bad headreg.audit matches 0 run tellraw @s [{"translate":"headreg.audit.summary.fail_prefix","fallback":"[audit] ✗ 失败 ","color":"red"},{"score":{"name":"#bad","objective":"headreg.audit"},"color":"red"},{"translate":"headreg.audit.summary.mid","fallback":" 项 / 共 ","color":"gray"},{"score":{"name":"#n","objective":"headreg.audit"}},{"translate":"headreg.audit.summary.suffix","fallback":" 项","color":"gray"}]
+execute if score #bad headreg.audit matches 0 run tellraw @s [{"translate":"headreg.audit.ok.all","fallback":"[audit] 7 项检查通过。没有历史记录时，跳过对应的时间检查。","color":"green"}]
+execute unless score #bad headreg.audit matches 0 run tellraw @s [{"translate":"headreg.audit.summary.fail_prefix","fallback":"[audit] 未通过 ","color":"red"},{"score":{"name":"#bad","objective":"headreg.audit"},"color":"red"},{"translate":"headreg.audit.summary.mid","fallback":" 项，共 ","color":"gray"},{"score":{"name":"#n","objective":"headreg.audit"}},{"translate":"headreg.audit.summary.suffix","fallback":" 项","color":"gray"}]
 data remove storage headreg:audit look

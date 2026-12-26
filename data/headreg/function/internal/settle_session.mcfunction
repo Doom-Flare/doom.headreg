@@ -42,11 +42,11 @@ execute if score #sec headreg.calc matches 1.. store result storage headreg:data
 execute unless score #sec headreg.calc matches 1.. run data remove storage headreg:data root.working_data.last_leave_sec
 execute store result storage headreg:data root.working_data.prev_play int 1 run scoreboard players get #sp headreg.calc
 
-# 退出方式判决（实测结论，勿凭直觉改）：
+# 离开统计只反映是否记录到退出事件。
 #   正常退出 / 硬断（拔线、崩溃）/ 被踢 —— 三者 leave_game 都 +1，包内无法区分。
-#   只有「服务端关服、统计未落盘」这一种情况差值为 0。
-# 故 prev_leave>=1 只能读作「上一次有会话结束记录」，不等于干净退出；
-# prev_clean 是名不副实的旧字段名，语义应理解为「上次结束已落盘」。
+#   差值为 0 时缺少退出记录，具体原因未知。
+# prev_leave >= 1 表示上次有离开记录，不能说明离开原因。
+# prev_clean 保留旧字段名，用来标记是否读到离开记录。
 scoreboard players operation #lv headreg.calc = @s headreg.leave
 execute if score @s hr.pending matches 1 run scoreboard players operation #lv headreg.calc = @s hr.leave
 scoreboard players operation #lv headreg.calc -= @s headreg.join_leave

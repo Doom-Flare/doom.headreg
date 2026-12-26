@@ -7,7 +7,7 @@ scoreboard players operation #e headreg.audit = #c headreg.audit
 scoreboard players operation #e headreg.audit -= #d headreg.audit
 scoreboard players set #h headreg.audit 0
 execute unless score #e headreg.audit matches -1..1 run scoreboard players set #h headreg.audit 1
-execute unless score #e headreg.audit matches -1..1 run tellraw @s [{"translate":"headreg.audit.err.dur_mismatch","fallback":"[audit] ✗ 末段 dur_sec 与 (out_sec-in_sec) 不符","color":"red"}]
+execute unless score #e headreg.audit matches -1..1 run tellraw @s [{"translate":"headreg.audit.err.dur_mismatch","fallback":"[audit] 最后一段记录的时长与实际时间跨度相差超过 1 秒。","color":"red"}]
 execute unless score #d headreg.audit matches 1.. run scoreboard players set #h headreg.audit 1
-execute unless score #d headreg.audit matches 1.. run tellraw @s [{"translate":"headreg.audit.err.dur_not_positive","fallback":"[audit] ✗ 末段时长不是正数","color":"red"}]
+execute unless score #d headreg.audit matches 1.. run tellraw @s [{"translate":"headreg.audit.err.dur_not_positive","fallback":"[audit] 最后一段记录的结束时间没有晚于开始时间。","color":"red"}]
 execute if score #h headreg.audit matches 1 run scoreboard players add #bad headreg.audit 1

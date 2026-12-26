@@ -1,4 +1,4 @@
-# headreg:internal/classify —— 正版判定，命中则提取时间戳
+# headreg:internal/classify —— 检查皮肤纹理字段，命中则提取时间戳
 # 判据（用户裁定 ④）：profile.properties 存在，且其中含 name=="textures" 的项。
 # 离线模式完全没有 properties 键，因此该判据等价于「有无 properties.textures」。
 # 注意：本判据的语义是「档案由 Mojang session server 提供」，不是「账号一定已购买」。
