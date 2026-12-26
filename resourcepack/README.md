@@ -1,12 +1,14 @@
 # doom.headreg 多语言资源包
 
+**简体中文** · [English](README.en.md)
+
 如果你平时用中文玩，装好数据包就可以查档。想让聊天栏里的登记和查询提示跟着客户端语言走，再装这个资源包。它提供简体中文、美式英语、法国法语和西班牙语（西班牙）。
 
 ## 自己安装
 
 [下载 doom.headreg-resourcepack.zip](https://github.com/Doom-Flare/doom.headreg/releases/download/v1.1.1/doom.headreg-resourcepack.zip)，原样放进当前游戏实例的 `resourcepacks` 文件夹。在“选项 → 资源包”里启用它。进服输入 `/trigger headreg.qlist set 1`，看看编号提示是否已切换语言。
 
-资源包的 `pack.mcmeta` 就在压缩包最外层，无需解压。服务端用的[数据包](https://github.com/Doom-Flare/doom.headreg/tree/v1.1.1#给服务器安装)要单独下载、解压安装。只装资源包不会记录玩家的在线时间。
+资源包的 `pack.mcmeta` 就在压缩包最外层，无需解压。服务端用的[数据包](https://github.com/Doom-Flare/doom.headreg/blob/main/README.md#给服务器安装)要单独下载、解压安装。只装资源包不会记录玩家的在线时间。
 
 ## 由服务器提供
 

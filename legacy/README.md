@@ -1,5 +1,7 @@
 # 在 1.19.4、1.20 和 1.20.1 上使用 doom.headreg
 
+**简体中文** · [English](README.en.md)
+
 1.19.4 请下载 [1.19.4 版](https://github.com/Doom-Flare/doom.headreg/releases/download/v1.1.1/doom.headreg-1.19.4.zip)。1.20 和 1.20.1 共用 [1.20 至 1.20.1 版](https://github.com/Doom-Flare/doom.headreg/releases/download/v1.1.1/doom.headreg-1.20-1.20.1.zip)。解压后，把 `doom.headreg` 放进世界的 `datapacks` 目录。如果重载后仍未启用，在游戏内执行 `/datapack enable "file/doom.headreg"`。
 
 ## 查玩家记录

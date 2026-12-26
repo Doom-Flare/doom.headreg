@@ -1,0 +1,47 @@
+# doom.headreg changelog
+
+[简体中文](CHANGELOG.md) · **English**
+
+## v1.1.1 · 2026-12-26
+
+This release updates the wording of in-game messages. Both main and legacy builds now show the same Chinese text as the Simplified Chinese resource pack, even without the pack installed.
+
+- Registration and lookup messages show whether the pack found skin textures. This flag can’t verify an account.
+- Disconnect messages distinguish a match, no match and no other records to compare. When a disconnect event is missing, the pack no longer suggests a shutdown, a lost connection or a rollback.
+- Registration errors, access settings, time zones and record checks now have more specific messages.
+
+If you’re upgrading from v1.1.0, replace the data pack. If you use the language resource pack, update it too. Player IDs, records and access settings stay the same.
+
+[Download v1.1.1](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.1.1)
+
+## v1.1.0 · 2026-12-26
+
+**By default, players can only look up their own records.** This also applies to worlds upgraded from v1.0.6. Admins can [allow public lookups or disable player lookups](docs/USAGE.en.md#who-can-see-player-records). Automatic registration continues in either case.
+
+### Registration and lookups
+
+If a player head can’t be read, the pack retries every 20 game ticks, up to five more times per player. On 1.20.2 and later, it captures the previous session’s stats on the first attempt and saves the result once the read succeeds.
+
+On these versions the list now checks up to 20 IDs per page. A player who clears their record and registers again can return to the list with the same ID, even after an index rebuild. The pack skips redundant checks for confirmed IDs. It can reuse a saved UUID string when it matches both the current profile and the online player.
+
+### Reconnecting after a shared disconnect
+
+Players who left together could get different results if one came back later. On 1.20.2 and later, each record now stores disconnect ticks for the ten most recently completed sessions. Even if one player rejoins and leaves several more times, the pack can still find the shared disconnect while it remains in that history.
+
+Players who return on the same tick and share a disconnect tick can reuse one scan. Otherwise the pack scans again. The 1.20.2 build accounts for differences in command syntax. Builds for 1.19.4 through 1.20.1 keep their original disconnect rules and show the full list at once.
+
+[Testing and builds](docs/USAGE.en.md#testing-and-builds) · [Download v1.1.0](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.1.0)
+
+## Earlier releases
+
+| Version | Highlights |
+| --- | --- |
+| [v1.0.6](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.0.6) | Faster date conversion and lookups on lists with gaps. New records no longer retain temporary skin texture data. |
+| [v1.0.5](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.0.5) | Fixed double counting when one history entry triggered two audit findings. Added audit tests. |
+| [v1.0.4](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.0.4) | Fixed missing details when the history reached ten sessions. Added a completion flag for self-checks. |
+| [v1.0.3](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.0.3) | Added time zone settings and a resource pack in four languages. |
+| [v1.0.2](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.0.2) | Added support for 1.19.4, 1.20 and 1.20.1. |
+| [v1.0.1](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.0.1) | Introduced separate downloads for different Minecraft versions. |
+| [v1.0.0](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.0.0) | First public release with player registration and session history. |
+
+For historical test results and implementation details, see the [full log through v1.0.6 in Chinese](https://github.com/Doom-Flare/doom.headreg/blob/5af6393a18f6e11d3d8eead2907751ccb3953ae8/CHANGELOG.md).

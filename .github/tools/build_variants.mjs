@@ -5,7 +5,7 @@
 //   DOOM_ROOT=<仓库> node .github/tools/build_variants.mjs    # 对另一个克隆构建
 //
 // 输入只有仓库自己：根 data/ 是 1.21–26.2 那一类数据树；根 pack.mcmeta 提供描述文字；
-// 根 README.md / LICENSE / CHANGELOG.md / docs/USAGE.md 原样进包。
+// 数据包附带许可和中英文说明，资源包附带自己的两份说明。
 // 另把 resourcepack/ 单独打成一个配套资源包（只有 assets/，不进任何数据包 zip）；
 // 数据包 zip 带 doom.headreg/ 顶层前缀供解压，资源包 zip 不带前缀供直接加载。
 // 每次运行都现读磁盘，不内联、不缓存 —— 文档改了重跑一次就进包。
@@ -115,8 +115,11 @@ export function parseFormat(pack) {
   return [Number(s[0]), s[1] ? Number(s[1]) : 0];
 }
 
-/** 包内顶层文件（每次构建现读仓库根）。 */
-export const PACK_TOP_FILES = ['pack.mcmeta', 'README.md', 'LICENSE', 'CHANGELOG.md', 'docs/USAGE.md'];
+/** 从仓库根目录读取的随包文件。 */
+export const PACK_TOP_FILES = [
+  'pack.mcmeta', 'LICENSE', 'README.md', 'README.en.md', 'CHANGELOG.md', 'CHANGELOG.en.md',
+  'docs/USAGE.md', 'docs/USAGE.en.md', 'legacy/README.md', 'legacy/README.en.md',
+];
 
 /**
  * 配套资源包。它不是数据包变体：资源包 format 与数据包 format 是两套编号
@@ -135,7 +138,7 @@ export const PACK_TOP_FILES = ['pack.mcmeta', 'README.md', 'LICENSE', 'CHANGELOG
 export const RESOURCE_PACK = {
   dir: 'resourcepack',
   zip: 'doom.headreg-resourcepack.zip',
-  top: ['pack.mcmeta', 'README.md'],
+  top: ['pack.mcmeta', 'README.md', 'README.en.md'],
   zipTop: '',
 };
 

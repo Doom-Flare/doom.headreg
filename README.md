@@ -1,5 +1,7 @@
 # doom.headreg
 
+**简体中文** · [English](README.en.md)
+
 想知道谁来过服务器，或是自己上次玩了多久？doom.headreg 会在玩家进服时自动登记，最近十段在线记录可以直接在聊天栏里查。适用于 Minecraft Java 版，服务端装一个数据包就够了。
 
 [下载 v1.1.1](https://github.com/Doom-Flare/doom.headreg/releases/tag/v1.1.1) · [服主指南](docs/USAGE.md) · [更新记录](CHANGELOG.md) · [许可](LICENSE)
@@ -37,11 +39,11 @@
 2. 在游戏里以管理员身份执行 `/reload`，再用 `/datapack list enabled` 确认已启用。
 3. 让一名玩家重新进服，再由管理员执行 `/function headreg:api/list` 查看名单。
 
-默认显示中文。需要英文、法文或西班牙文提示的玩家，可以单独装[多语言资源包](https://github.com/Doom-Flare/doom.headreg/blob/v1.1.1/resourcepack/README.md)。
+默认显示中文。需要英文、法文或西班牙文提示的玩家，可以单独装[多语言资源包](https://github.com/Doom-Flare/doom.headreg/blob/main/resourcepack/README.md)。
 
 ## 服主常用命令
 
-在 1.20.2 及以后的主线版本里，可以按名字查档、翻页和改时区。1.19.4、1.20 和 1.20.1 的命令见[旧版说明](https://github.com/Doom-Flare/doom.headreg/blob/v1.1.1/legacy/README.md)。
+在 1.20.2 及以后的主线版本里，可以按名字查档、翻页和改时区。1.19.4、1.20 和 1.20.1 的命令见[旧版说明](legacy/README.md)。
 
 | 想做什么 | 在游戏里输入 |
 | --- | --- |
@@ -56,4 +58,6 @@
 
 ## 作者与许可
 
-[Doom_Flare](https://github.com/Doom-Flare) 维护，[DeepSeek](https://github.com/deepseek-ai) 参与协作。允许安装、游玩和自用修改。发布修改版或商用须事先取得许可，详见 [LICENSE](LICENSE)。
+[Doom_Flare](https://github.com/Doom-Flare) 维护，[DeepSeek](https://github.com/deepseek-ai) 和 [ChatGPT](https://chatgpt.com/) 参与协作。
+
+你可以安装、游玩，按自己的需要修改，也可以分享原版压缩包。发布修改版或商用须事先取得许可，详见 [LICENSE](LICENSE)。
