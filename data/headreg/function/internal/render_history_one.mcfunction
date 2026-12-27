@@ -1,7 +1,8 @@
-# headreg:internal/render_history_one —— 单条历史会话（宏：$(id) 玩家 id，$(i) 列表下标，0 起）
-# 入口：storage headreg:scan harg = {id,i}；调用前该记录的 in_str/out_str 已被 headreg:internal/tz_rec_all 按当前时区重渲染过
-# 出口：只 tellraw 一行历史（时间串直接读归档里的 in_str/out_str）
-# 说明：这里刻意不再重复渲染 in/out 时间串 —— api/query_id 第 9 行的 tz_rec_all 已经把同一批字段按同一时区写过，
-#       再渲染一遍是纯重复（单条满历史 ≈ 20×2694 ≈ 54000 条命令），会把默认 65536 的链长预算烧光，导致历史明细整段丢失。
-#       缺 *_sec 的老数据本就不该重算，因此去掉这一层后行为完全不变（id 幂等，值也相同）。
-$tellraw @s [{"text":"   #","color":"dark_gray"},{"score":{"name":"#qi","objective":"headreg.calc"},"color":"gray"},{"text":" ","color":"dark_gray"},{"nbt":"root.$(id).data.history[$(i)].in_str","storage":"headreg:data","color":"aqua"},{"text":" → ","color":"dark_gray"},{"nbt":"root.$(id).data.history[$(i)].out_str","storage":"headreg:data","color":"aqua"},{"text":"   ","color":"dark_gray"},{"nbt":"root.$(id).data.history[$(i)].dur_sec","storage":"headreg:data","color":"white"},{"translate":"headreg.unit.second","fallback":" 秒","color":"dark_gray"}]
+# 按 ui_history 指定的范围显示本地时间。日期跨天时保留两端的月日。
+$data modify storage headreg:tmp ui_in set string storage headreg:data root.$(id).data.history[$(i)].in_str 5
+$data modify storage headreg:tmp ui_out set string storage headreg:data root.$(id).data.history[$(i)].out_str 5
+$execute store result score #ui_sec headreg.calc run data get storage headreg:data root.$(id).data.history[$(i)].dur_sec
+function headreg:internal/ui_duration
+tellraw @s [{"text":"","color":"gray"},{"nbt":"ui_in","storage":"headreg:tmp","color":"aqua"},{"text":" → ","color":"gray"},{"nbt":"ui_out","storage":"headreg:tmp","color":"aqua"},{"text":"  ","color":"gray"},{"translate":"headreg.ui.duration","fallback":"%s 小时 %s 分 %s 秒","color":"green","with":[{"score":{"name":"#ui_h","objective":"headreg.calc"},"color":"green"},{"score":{"name":"#ui_m","objective":"headreg.calc"},"color":"green"},{"score":{"name":"#ui_s","objective":"headreg.calc"},"color":"green"}]}]
+data remove storage headreg:tmp ui_in
+data remove storage headreg:tmp ui_out

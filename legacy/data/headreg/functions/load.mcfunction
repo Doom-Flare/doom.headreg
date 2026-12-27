@@ -4,6 +4,9 @@
 execute unless data storage headreg:meta obj run function headreg:internal/first_init
 data modify storage headreg:meta obj set value 1b
 function headreg:internal/constants
+# 旧版没有独立的发号记录。首次升级时也要计入清档留下的空槽。
+execute unless data storage headreg:meta issued run function headreg:internal/reserved_max
+function headreg:internal/sync_counter
 # reload 不会重新走 on_join，这里补一次：为已在线的玩家开放 /trigger 自助查询
 scoreboard players enable @a headreg.query
 scoreboard players enable @a headreg.qlist
@@ -14,3 +17,13 @@ schedule function headreg:internal/mark_boot 1t replace
 
 execute unless data storage headreg:meta access1 run function headreg:internal/setup_access
 execute unless data storage headreg:config access run data modify storage headreg:config access set value "self"
+# 已经安装过旧版的世界不会再执行 first_init，单独补建游玩统计。
+execute unless data storage headreg:meta legacy_time1 run scoreboard objectives add headreg.play minecraft.custom:minecraft.play_time
+execute unless data storage headreg:meta legacy_time1 run scoreboard objectives add headreg.join_play dummy
+execute unless data storage headreg:meta legacy_time1 run scoreboard objectives add hr.play dummy
+data modify storage headreg:meta legacy_time1 set value 1b
+
+# 玩家按钮只携带页签编号，不接受目标玩家或诊断操作。
+execute unless data storage headreg:meta ui1 run scoreboard objectives add headreg.ui trigger
+data modify storage headreg:meta ui1 set value 1b
+scoreboard players enable @a headreg.ui

@@ -1,3 +1,4 @@
+scoreboard players enable @s headreg.ui
 scoreboard players enable @s headreg.query
 scoreboard players enable @s headreg.qlist
 scoreboard players set @s hr.tries 0

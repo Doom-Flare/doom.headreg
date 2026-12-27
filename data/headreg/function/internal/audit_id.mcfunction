@@ -28,15 +28,19 @@ $execute store result score #l headreg.audit run data get storage headreg:data r
 $execute if data storage headreg:data root.$(id).data.last_leave_sec if data storage headreg:data root.$(id).data.history[0] if score #b headreg.audit > #l headreg.audit run scoreboard players add #bad headreg.audit 1
 $execute if data storage headreg:data root.$(id).data.last_leave_sec if data storage headreg:data root.$(id).data.history[0] if score #b headreg.audit > #l headreg.audit run tellraw @s [{"translate":"headreg.audit.err.out_after_leave","fallback":"[audit] 最后一段记录的结束时间晚于上次离开时间。","color":"red"}]
 
-# 4) 已结算的档案：exit_kind 必须是 personal / global / solo 之一
+# 4) 只对迁移时已确认、当前仍只有时长的旧结算允许缺少分类。每份档案单独核对。
+scoreboard players set #duration_only headreg.calc 0
+$execute if data storage headreg:meta {legacy_done:1b} if data storage headreg:data root.$(id).data{legacy_duration_only:1b} run function headreg:internal/legacy_duration_check {id:$(id)}
 scoreboard players add #n headreg.audit 1
-$execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data{exit_kind:"personal"} unless data storage headreg:data root.$(id).data{exit_kind:"global"} unless data storage headreg:data root.$(id).data{exit_kind:"solo"} run scoreboard players add #bad headreg.audit 1
-$execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data{exit_kind:"personal"} unless data storage headreg:data root.$(id).data{exit_kind:"global"} unless data storage headreg:data root.$(id).data{exit_kind:"solo"} run tellraw @s [{"translate":"headreg.audit.err.exit_kind","fallback":"[audit] 离线分类 exit_kind 无效。","color":"red"}]
+$execute unless score #duration_only headreg.calc matches 1 if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data{exit_kind:"personal"} unless data storage headreg:data root.$(id).data{exit_kind:"global"} unless data storage headreg:data root.$(id).data{exit_kind:"solo"} run scoreboard players add #bad headreg.audit 1
+$execute unless score #duration_only headreg.calc matches 1 if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data{exit_kind:"personal"} unless data storage headreg:data root.$(id).data{exit_kind:"global"} unless data storage headreg:data root.$(id).data{exit_kind:"solo"} run tellraw @s [{"translate":"headreg.audit.err.exit_kind","fallback":"[audit] 离线分类 exit_kind 无效。","color":"red"}]
 
-# 5) 已结算的档案必须有上段时长，prev_clean 为 0 时不检查此项
+# 5) 已结算的时长必须存在且非负。离开计分不参与判断，零刻有效。
 scoreboard players add #n headreg.audit 1
-$execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data.prev_play unless data storage headreg:data root.$(id).data{prev_clean:0b} run scoreboard players add #bad headreg.audit 1
-$execute if data storage headreg:data root.$(id).data{settled:1b} unless data storage headreg:data root.$(id).data.prev_play unless data storage headreg:data root.$(id).data{prev_clean:0b} run tellraw @s [{"translate":"headreg.audit.err.missing_prev_play","fallback":"[audit] 上次会话已结算，但缺少在线时长 prev_play。","color":"red"}]
+$execute if data storage headreg:data root.$(id).data{settled:1b} store success score #au_read headreg.audit store result score #au_play headreg.audit run data get storage headreg:data root.$(id).data.prev_play 1
+execute unless score #au_read headreg.audit matches 1 run scoreboard players set #au_play headreg.audit -1
+$execute if data storage headreg:data root.$(id).data{settled:1b} unless score #au_play headreg.audit matches 0.. run scoreboard players add #bad headreg.audit 1
+$execute if data storage headreg:data root.$(id).data{settled:1b} unless score #au_play headreg.audit matches 0.. run tellraw @s [{"translate":"headreg.audit.err.missing_prev_play","fallback":"[audit] 上次会话已结算，但在线时长 prev_play 缺失或无效。","color":"red"}]
 
 # 6) 索引一致：index[名字] 必须回指同一个 id
 scoreboard players add #n headreg.audit 1

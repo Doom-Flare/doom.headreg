@@ -4,8 +4,10 @@
 # 误差来源：gametime 在停机期间不走（重启后靠有效时间戳校正），以及掉刻。
 scoreboard players set #now headreg.calc 0
 scoreboard players set #nabort headreg.calc 0
+execute unless data storage headreg:clock sec run scoreboard players set #nabort headreg.calc 1
 execute unless data storage headreg:clock tick run scoreboard players set #nabort headreg.calc 1
 execute if score #nabort headreg.calc matches 0 store result score #bs headreg.calc run data get storage headreg:clock sec
+execute unless score #bs headreg.calc matches 1000000000.. run scoreboard players set #nabort headreg.calc 1
 execute if score #nabort headreg.calc matches 0 store result score #bt headreg.calc run data get storage headreg:clock tick
 execute if score #nabort headreg.calc matches 0 store result score #gn headreg.calc run time query gametime
 execute if score #nabort headreg.calc matches 0 run scoreboard players operation #d headreg.calc = #gn headreg.calc

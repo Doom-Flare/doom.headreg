@@ -3,7 +3,7 @@
 # 前置：@s 为玩家；load 已建表（headreg.calc / headreg.id / headreg.next / headreg.rec / headreg.last_seen）
 # 后置：root.<编号>.data 已写（含本次 history 段）；headreg:tmp cur/prev/prof/session/seg 已清
 # 流程：只服务玩家 → 分配编号 → 自愈中转实体 → 读旧记录并快照到 prev → 抓头颅 → 默认值 → 检查皮肤纹理字段
-#      → 时钟校正 → 继承只写一次/累计字段 → 结算上一段 → 会话基线 → 登记数 +1 → 写回 → 追加历史 → 回报
+#      → 时钟校正 → 继承只写一次/累计字段 → 结算上一段 → 登记数 +1 → 写回 → 追加历史 → 更新计时起点 → 回报
 # 与主线的差异（§4）：没有 uuid_str / date_str / ts_ms / fetched_at，字符串一律改整数秒；
 #   legacy 没有索引，故 push_data 之后不调 put_index。
 
@@ -30,8 +30,10 @@ execute if score #abort headreg.calc matches 0 if data storage headreg:tmp cur r
 
 # 4) 抓头颅 → headreg:tmp prof + #found
 execute if score #abort headreg.calc matches 0 run function headreg:internal/grab_head
+execute if score #abort headreg.calc matches 0 unless data storage headreg:tmp prof.name run scoreboard players set #found headreg.calc 0
 execute if score #abort headreg.calc matches 0 if score #found headreg.calc matches 0 run function headreg:internal/register_failed
 execute if score #abort headreg.calc matches 0 if score #found headreg.calc matches 0 run scoreboard players set #abort headreg.calc 1
+execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prev run function headreg:internal/check_owner
 
 # 5) 首次登记时 cur 是空的：先建骨架，否则后面的 set value / store result int 找不到父路径会静默失败
 execute if score #abort headreg.calc matches 0 if score #hit headreg.rec matches 0 run data merge storage headreg:tmp {cur:{}}
@@ -39,10 +41,9 @@ execute if score #abort headreg.calc matches 0 if score #hit headreg.rec matches
 # 6) 字段默认值（§9 schema）
 execute if score #abort headreg.calc matches 0 run data modify storage headreg:tmp cur.premium set value 0b
 execute if score #abort headreg.calc matches 0 run data modify storage headreg:tmp cur.ts_sec set value 0
-# 名字来自 SkullOwner.Name；取不到就不写该键（§9）
-execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prof.name run data modify storage headreg:tmp cur.name set from storage headreg:tmp prof.name
-# 档案里的中间键不是记录字段，落盘前清掉
-execute if score #abort headreg.calc matches 0 run data remove storage headreg:tmp cur.id
+# 旧档只存名字。成功登记后保留实体 UUID，供改名、清档和自查核验。
+execute if score #abort headreg.calc matches 0 run data modify storage headreg:tmp cur.name set from storage headreg:tmp prof.name
+execute if score #abort headreg.calc matches 0 run data modify storage headreg:tmp cur.id set from entity @s UUID
 execute if score #abort headreg.calc matches 0 run data remove storage headreg:tmp cur.properties
 
 # 7) 检查皮肤纹理字段 + 档案时刻
@@ -62,25 +63,22 @@ execute if score #abort headreg.calc matches 0 if score #ts headreg.calc matches
 execute if score #abort headreg.calc matches 0 run function headreg:internal/now_sec
 
 # 9) 继承 prev 里「只写一次 / 累计」的字段
-#    判存在用 if data，不能用数值真假 —— settled:0b / prev_clean:0b 也存在。
+#    legacy 不采集离开计分。成功写回时一并清除旧版按日期填写的标记，手动刷新也一样。
+execute if score #abort headreg.calc matches 0 run data remove storage headreg:tmp cur.prev_clean
+execute if score #abort headreg.calc matches 0 run data remove storage headreg:tmp cur.prev_leave
 execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prev.first_sec run data modify storage headreg:tmp cur.first_sec set from storage headreg:tmp prev.first_sec
 execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prev.reg_count run data modify storage headreg:tmp cur.reg_count set from storage headreg:tmp prev.reg_count
 execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prev.last_leave_sec run data modify storage headreg:tmp cur.last_leave_sec set from storage headreg:tmp prev.last_leave_sec
 execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prev.prev_play run data modify storage headreg:tmp cur.prev_play set from storage headreg:tmp prev.prev_play
 # 历史整段继承：push_data 是整体覆盖，不继承的话每次只剩本次这一条
 execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prev.history run data modify storage headreg:tmp cur.history set from storage headreg:tmp prev.history
-# settled / prev_clean / exit_kind / exit_peers 故意不继承：它们只能由 settle_session 产出，
-# 继承会把「上次结算失败」伪装成「已结算」。
+# pull_data 已将原档读入 cur。手动刷新保留上次的结算结果。
 execute if score #abort headreg.calc matches 0 unless data storage headreg:tmp cur.first_sec run function headreg:internal/snapshot_first
 
-# 10) 结算上一段（有旧记录才结算）
+# 只有尚未消费的进服快照能结束一段会话。重试沿用第一次读数。
 execute if score #abort headreg.calc matches 0 run scoreboard players set #settle_pending headreg.calc 0
-execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prev run scoreboard players set #settle_pending headreg.calc 1
+execute if score #abort headreg.calc matches 0 if data storage headreg:tmp prev if score @s hr.play matches 0.. run scoreboard players set #settle_pending headreg.calc 1
 execute if score #abort headreg.calc matches 0 run function headreg:internal/settle_session
-
-# 11) 会话基线：本段从「现在」起算。
-#     必须排在 settle 之后 —— settle 要把 last_seen 读成「上一次观测到在线的时刻」。
-execute if score #abort headreg.calc matches 0 run scoreboard players operation @s headreg.last_seen = #now headreg.calc
 
 # 12) 登记次数 +1（data get 未命中时 store result 不落值，故先清零）
 execute if score #abort headreg.calc matches 0 run scoreboard players set #rc headreg.calc 0
@@ -95,6 +93,9 @@ execute if score #abort headreg.calc matches 0 run function headreg:internal/pus
 execute if score #abort headreg.calc matches 0 if data storage headreg:tmp session run function headreg:internal/append_history
 
 # 15) 回报
+# 仅供提示区分在线刷新和进服。成功登记会清除进服快照。
+scoreboard players set #ui_manual headreg.calc 0
+execute unless score @s hr.play matches 0.. run scoreboard players set #ui_manual headreg.calc 1
 execute if score #abort headreg.calc matches 0 run function headreg:internal/registered
 execute if score #abort headreg.calc matches 0 run function headreg:internal/report_ok
 

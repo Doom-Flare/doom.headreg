@@ -3,6 +3,9 @@
 # 后置：headreg:tmp fmt = {ya,yb,yc,yd, moh,mol, dh,dl, hh,hl, mih,mil, sh,sl}
 # 为什么拆成一位一位：legacy 不能拼字符串，补零只能靠「逐位输出」。把十位/个位各存一个 0..9 的
 #     整数，tellraw 里每个分数段各渲染一位，01-05 03:07:09 这种形态天然正确，不需要条件分支。
+# render_date 会改写 #t，调用方据此决定是否显示日期。
+scoreboard players set #has_date headreg.calc 0
+execute if score #t headreg.calc matches 1.. run scoreboard players set #has_date headreg.calc 1
 function headreg:internal/render_date
 scoreboard players set #dt10 headreg.calc 10
 scoreboard players set #dt100 headreg.calc 100

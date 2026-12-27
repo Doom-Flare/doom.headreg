@@ -2,6 +2,9 @@
 execute store result score #gt headreg.calc run time query gametime
 scoreboard players operation #gtm1 headreg.calc = #gt headreg.calc
 scoreboard players remove #gtm1 headreg.calc 1
+# 迁移期间只续记从上一刻连续在线的玩家。新到者保留首次进服状态，完成后再登记。
+execute if data storage headreg:meta legacy_pending as @a if score @s hr.seen = #gtm1 headreg.calc run scoreboard players operation @s hr.seen = #gt headreg.calc
+execute if data storage headreg:meta legacy_pending run return 0
 execute as @a[scores={headreg.online=1}] unless score @s hr.seen matches 0.. run scoreboard players operation @s hr.seen = @s headreg.last_seen
 scoreboard players remove @a[scores={hr.delay=1..}] hr.delay 1
 # 同刻自动登记与重试都读旧 last_seen，整批结束后统一更新成功者。

@@ -1,0 +1,19 @@
+tellraw @s [{"text":"","color":"gray"},{"text":"── ","color":"dark_gray"},{"translate":"headreg.ui.mine","fallback":"个人档案","color":"gold"},{"text":" · ","color":"dark_gray"},{"selector":"@s","color":"white"},{"text":"  #","color":"gold"},{"score":{"name":"@s","objective":"headreg.id"},"color":"gold"},{"text":" ──","color":"dark_gray"}]
+function headreg:internal/tz_refresh_one
+function headreg:internal/ui_identity
+tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.count","fallback":"登记次数  ","color":"gray"},{"nbt":"root.working_data.reg_count","storage":"headreg:data","color":"white"}]
+function headreg:internal/ui_profile_time
+function headreg:internal/session_stats
+scoreboard players operation #ui_sec headreg.calc = #sess headreg.calc
+function headreg:internal/ui_duration
+tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.current","fallback":"本次在线  ","color":"gray"},{"translate":"headreg.ui.duration","fallback":"%s 小时 %s 分 %s 秒","color":"green","with":[{"score":{"name":"#ui_h","objective":"headreg.calc"},"color":"green"},{"score":{"name":"#ui_m","objective":"headreg.calc"},"color":"green"},{"score":{"name":"#ui_s","objective":"headreg.calc"},"color":"green"}]}]
+function headreg:internal/ui_prev
+function headreg:internal/ui_total
+scoreboard players set #ui_short headreg.calc 1
+function headreg:internal/ui_history
+execute if data storage headreg:data root.working_data.uuid_str run function headreg:internal/ui_uuid with storage headreg:data root.working_data
+scoreboard players operation #ui_staff headreg.calc = #ui_direct headreg.calc
+execute if entity @s[tag=headreg.admin_ui] run scoreboard players set #ui_staff headreg.calc 1
+execute if score #ui_staff headreg.calc matches 0 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.refresh","fallback":"[刷新]","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger headreg.ui set 1"},"click_event":{"action":"run_command","command":"/trigger headreg.ui set 1"}},{"text":"  ","color":"gray"},{"translate":"headreg.ui.more","fallback":"[更多记录]","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger headreg.ui set 2"},"click_event":{"action":"run_command","command":"/trigger headreg.ui set 2"}}]
+execute if score #ui_staff headreg.calc matches 1 if score #ui_direct headreg.calc matches 0 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.refresh","fallback":"[刷新]","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger headreg.ui set 1"},"click_event":{"action":"run_command","command":"/trigger headreg.ui set 1"}},{"text":"  ","color":"gray"},{"translate":"headreg.ui.more","fallback":"[更多记录]","color":"aqua","clickEvent":{"action":"run_command","value":"/trigger headreg.ui set 2"},"click_event":{"action":"run_command","command":"/trigger headreg.ui set 2"}},{"text":"  ","color":"gray"},{"translate":"headreg.ui.admin","fallback":"[管理员诊断]","color":"gold","clickEvent":{"action":"run_command","value":"/function headreg:api/diagnose"},"click_event":{"action":"run_command","command":"/function headreg:api/diagnose"}}]
+execute if score #ui_direct headreg.calc matches 1 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.refresh","fallback":"[刷新]","color":"aqua","clickEvent":{"action":"run_command","value":"/function headreg:api/query"},"click_event":{"action":"run_command","command":"/function headreg:api/query"}},{"text":"  ","color":"gray"},{"translate":"headreg.ui.more","fallback":"[更多记录]","color":"aqua","clickEvent":{"action":"run_command","value":"/function headreg:api/history"},"click_event":{"action":"run_command","command":"/function headreg:api/history"}},{"text":"  ","color":"gray"},{"translate":"headreg.ui.admin","fallback":"[管理员诊断]","color":"gold","clickEvent":{"action":"run_command","value":"/function headreg:api/diagnose"},"click_event":{"action":"run_command","command":"/function headreg:api/diagnose"}}]

@@ -1,7 +1,7 @@
 # 只在待结算且有旧档案时采集一次。读头失败后，不能再拿同伴的新在线刻重算。
 scoreboard players operation #tt headreg.calc = @s headreg.last_seen
 # 比较离线时间：其他记录是否落在本人离线刻前后两刻内
-#   global 表示找到时间相近的记录，不能据此推断原因。无匹配为 personal，无可比档案为 solo。
+#   命中只说明在线记录相近。存档回退也可能让多条记录落在同一刻。
 scoreboard players operation #sid headreg.calc = @s headreg.id
 # 只在本批自动登记、索引完整且有可靠旧刻时尝试复用。手动登记沿用原扫描。
 scoreboard players set #pc_use headreg.calc 0

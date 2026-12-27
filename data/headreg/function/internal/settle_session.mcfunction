@@ -1,16 +1,16 @@
 # headreg:internal/settle_session —— 结算「上一段会话」
 # 前置：@s 为玩家；#settle_pending == 1；working_data 已就绪，且时钟已被本次档案校正过
-# 语义：离开事件没有执行上下文，所以结算挪到下次进服做。两件事都是精确的：
-#   ① 上一段在线时长 = play - join_play（play 在离开那一刻就冻结了）
-#   ② 离开时刻用 last_seen 折算（误差 = 时钟漂移，不是扫描间隔）
+# 下次进服时，按已保存的游玩刻数差结算时长，按最后在线刻估算时间。
+# 存档回退会影响二者，离开计分无法确定退出原因或时长是否完整。
 # 写回：直接写进 working_data，随后由 register 的 push_data 一并入桶
 execute unless score @s headreg.id matches 1.. run return 0
 execute unless score #settle_pending headreg.calc matches 1 run return 0
-data modify storage headreg:data root.working_data.settled set value 1b
-
-scoreboard players operation #sp headreg.calc = @s headreg.play
-execute if score @s hr.pending matches 1 run scoreboard players operation #sp headreg.calc = @s hr.play
-scoreboard players operation #sp headreg.calc -= @s headreg.join_play
+# 只比较首次进服快照和有效起点。-1 表示时长未知，不影响离线刻和同伴统计。
+scoreboard players set #sp headreg.calc -1
+execute if score @s headreg.join_play matches 0.. if score @s hr.play >= @s headreg.join_play run scoreboard players operation #sp headreg.calc = @s hr.play
+execute if score #sp headreg.calc matches 0.. run scoreboard players operation #sp headreg.calc -= @s headreg.join_play
+execute if score #sp headreg.calc matches 0.. store result storage headreg:data root.working_data.prev_play int 1 run scoreboard players get #sp headreg.calc
+execute if score #sp headreg.calc matches 0.. run data modify storage headreg:data root.working_data.settled set value 1b
 
 scoreboard players operation #tt headreg.calc = @s headreg.last_seen
 # 最新一次单独保存。旧刻按从新到旧排列，最多九次，旧档首个 last_exit_tick 也能接续。
@@ -37,24 +37,19 @@ execute store result storage headreg:diag root.d_gt int 1 run scoreboard players
 execute store result storage headreg:diag root.d_play int 1 run scoreboard players get #sp headreg.calc
 data modify storage headreg:diag root.phase set value "settle-after"
 
-# 时钟未锚定（离线模式，或首个登录者是离线玩家）时 #sec=0，此时宁可不写，也不要写出 1970 年
-execute if score #sec headreg.calc matches 1.. store result storage headreg:data root.working_data.last_leave_sec int 1 run scoreboard players get #sec headreg.calc
-execute unless score #sec headreg.calc matches 1.. run data remove storage headreg:data root.working_data.last_leave_sec
-execute store result storage headreg:data root.working_data.prev_play int 1 run scoreboard players get #sp headreg.calc
+# 没有有效时长或时钟锚点时不写日期。
+execute if score #sp headreg.calc matches 0.. if score #sec headreg.calc matches 1.. store result storage headreg:data root.working_data.last_leave_sec int 1 run scoreboard players get #sec headreg.calc
 
-# 离开统计只反映是否记录到退出事件。
-#   正常退出 / 硬断（拔线、崩溃）/ 被踢 —— 三者 leave_game 都 +1，包内无法区分。
-#   差值为 0 时缺少退出记录，具体原因未知。
-# prev_leave >= 1 表示上次有离开记录，不能说明离开原因。
-# prev_clean 保留旧字段名，用来标记是否读到离开记录。
-scoreboard players operation #lv headreg.calc = @s headreg.leave
-execute if score @s hr.pending matches 1 run scoreboard players operation #lv headreg.calc = @s hr.leave
-scoreboard players operation #lv headreg.calc -= @s headreg.join_leave
-execute store result storage headreg:data root.working_data.prev_leave int 1 run scoreboard players get #lv headreg.calc
+# prev_clean 只表示离开计分是否增加。没有基准、读数无效或计数倒退时，两项均留空。
+# 用首次进服快照，失败重试不改读数。working_data 是新建的，只有手动刷新才继承旧值。
+scoreboard players set #lv headreg.calc -1
+execute if score @s headreg.join_leave matches 0.. if score @s hr.leave >= @s headreg.join_leave run scoreboard players operation #lv headreg.calc = @s hr.leave
+execute if score #lv headreg.calc matches 0.. run scoreboard players operation #lv headreg.calc -= @s headreg.join_leave
+execute if score #lv headreg.calc matches 0.. store result storage headreg:data root.working_data.prev_leave int 1 run scoreboard players get #lv headreg.calc
 execute if score #lv headreg.calc matches 1.. run data modify storage headreg:data root.working_data.prev_clean set value 1b
-execute unless score #lv headreg.calc matches 1.. run data modify storage headreg:data root.working_data.prev_clean set value 0b
+execute if score #lv headreg.calc matches 0 run data modify storage headreg:data root.working_data.prev_clean set value 0b
 
 # 历史会话：把本段写进 root.session，由 register 第 6b 步在 push_data 之后追加进分桶
 # （不能在 push 之前放，push_data 会整体覆盖 data，历史会被抹掉）
-data remove storage headreg:data root.session
-execute if score #sec headreg.calc matches 1.. run function headreg:internal/build_session
+# history 按整秒保存。不到一秒仍有准确刻数，但不生成起止时间相同的记录。
+execute if score #sp headreg.calc matches 20.. if score #sec headreg.calc matches 1.. run function headreg:internal/build_session

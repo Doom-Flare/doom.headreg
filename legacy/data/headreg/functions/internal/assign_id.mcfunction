@@ -5,8 +5,10 @@
 # 路径是 root.<b*64+M>.data，于是 16 桶 × 64 行只能覆盖槽位 0..1023。id=1024 会算成 #b=16、#o=0，
 # 落进一个不存在的桶，open/commit/del 全部静默不生效（数据写不进去也读不回来）。
 # 槽位 0 不用（0 是「分配失败」的哨兵），故可用 id 恰好是 1..1023。
-scoreboard players set #idfull headreg.calc 0
-scoreboard players add #init headreg.next 1
-execute if score #init headreg.next matches 1024.. run scoreboard players set #idfull headreg.calc 1
+function headreg:internal/sync_counter
+scoreboard players set #idfull headreg.calc 1
+execute if score #init headreg.next matches 0..1022 run scoreboard players set #idfull headreg.calc 0
 execute if score #idfull headreg.calc matches 1 run scoreboard players set @s headreg.id 0
+execute if score #idfull headreg.calc matches 0 run scoreboard players add #init headreg.next 1
 execute if score #idfull headreg.calc matches 0 run scoreboard players operation @s headreg.id = #init headreg.next
+execute if score #idfull headreg.calc matches 0 run function headreg:internal/sync_counter

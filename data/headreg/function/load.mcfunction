@@ -1,8 +1,12 @@
 # headreg:load —— 数据包加载 / 服务器启动时执行一次
 # 每次加载都自愈：常量、LUT、共享中转实体；首次加载建表。
+# 旧版以 obj 标识安装。先识别旧世界，避免 first_init 重置已经发出的最大编号。
+execute if data storage headreg:meta obj unless data storage headreg:meta legacy_done unless data storage headreg:meta legacy_pending run function headreg:internal/legacy_begin
+execute if data storage headreg:meta legacy_error run return 0
 execute unless data storage headreg:meta init run function headreg:internal/first_init
 data modify storage headreg:meta init set value 1b
 function headreg:internal/constants
+function headreg:internal/sync_counter
 execute unless data storage headreg:meta obj1 run function headreg:internal/ensure_objectives
 execute unless data storage headreg:meta obj2 run function headreg:internal/ensure_obj_dummy
 execute unless data storage headreg:meta obj3 run function headreg:internal/ensure_obj_leave
@@ -49,3 +53,8 @@ scoreboard players set #auto_reg headreg.calc 0
 data remove storage headreg:scan batch
 data remove storage headreg:scan draft
 data remove storage headreg:scan key
+
+# 玩家按钮只携带页签编号，不接受目标玩家或诊断操作。
+execute unless data storage headreg:meta ui1 run scoreboard objectives add headreg.ui trigger
+data modify storage headreg:meta ui1 set value 1b
+scoreboard players enable @a headreg.ui

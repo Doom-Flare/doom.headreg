@@ -2,9 +2,15 @@
 
 [简体中文](README.md) · **English**
 
-Download the [1.19.4 build](https://github.com/Doom-Flare/doom.headreg/releases/download/v1.1.1/doom.headreg-1.19.4.zip) or the [build for 1.20 and 1.20.1](https://github.com/Doom-Flare/doom.headreg/releases/download/v1.1.1/doom.headreg-1.20-1.20.1.zip). Extract the ZIP and put the `doom.headreg` folder in the world’s `datapacks` folder. If the pack is still disabled after a reload, run `/datapack enable "file/doom.headreg"` in chat.
+**v1.1.2 · Stable**
+
+Use `doom.headreg-1.19.4.zip` for 1.19.4 or `doom.headreg-1.20-1.20.1.zip` for 1.20 and 1.20.1. Extract the ZIP and put the `doom.headreg` folder in the world’s `datapacks` folder. If the pack is still disabled after a reload, run `/datapack enable "file/doom.headreg"` in chat.
+
+> **Back up the entire world before switching from legacy (1.19.4–1.20.1) to a main build (1.20.2 or later).** Keep just one copy of the pack in the world. If a previous upgrade mixed up player IDs, restore the backup made before that upgrade.
 
 ## Look up a player
+
+Click **Profile** for your current, previous and total playtime and your last three dated sessions. **Sessions** opens up to ten entries, oldest first. You can also run `/trigger headreg.ui set 1` or `/trigger headreg.ui set 2`. These actions always refer to you.
 
 By default, you can only look up your own record. Run `/trigger headreg.qlist set 1` to get your ID. If it’s 8, run `/trigger headreg.query set 8`. Admins can [change who can see player records](../docs/USAGE.en.md#who-can-see-player-records). With public access, the entire list appears at once.
 
@@ -17,13 +23,21 @@ Admins can run `/function headreg:api/query` for their own record or `/function 
 
 These versions lack function macros, so you can’t pass `{id:8}` directly to `query_id`. IDs range from 1 to 1023. Clearing a record preserves its ID. Dates appear in UTC with one-second precision. Legacy builds don’t support name lookups, pagination or time zone changes.
 
+## How legacy builds record playtime
+
+When you rejoin, `prev_play` records the change in saved playtime in ticks. Time offline is excluded. Registering again while online keeps the same start time. Without a timestamp you can still see the duration, but the pack skips dated history and the comparison with other players. If an older record lacks a starting value, the next successful registration sets one for future sessions.
+
+Legacy builds do not track `leave_game`. They leave `prev_leave` and `prev_clean` unset. An old `prev_clean=1b` on its own gives no indication of how a session ended. The next successful registration clears it.
+
 ## Why two players who left together can see different results
 
 Suppose Alex and Sam lose their connection at the same time. Alex comes back first. Sam’s previous session is still open, so the pack can only match their disconnects when Sam returns.
 
-Legacy builds compare just the two most recently completed sessions. Alex may see `personal` while Sam sees `global`. The `exit_peers` field is always 0 on these builds, so it can’t tell you how many players left together. Versions 1.20.2 and later [compare a longer history](../docs/USAGE.en.md#session-times-and-disconnects).
+Legacy builds check the two most recently settled records, skipping the player’s own entries. A match within two seconds gives `global`. Alex may see `personal` while Sam sees `global`. Restoring an earlier save can also produce a match. The pack sets `exit_peers` to 0 and omits `exit_seen`. Neither can tell you how many people left together. Versions 1.20.2 and later [compare a longer history](../docs/USAGE.en.md#session-times-and-disconnects).
 
 ## Maintenance
+
+v1.1.2 passed all 13 built-in checks on both 1.19.4 and 1.20.1. The same ZIP covers 1.20 and 1.20.1. We did not run a separate 1.20 server in this round. [See all seven server results](../docs/USAGE.en.md#testing-and-builds).
 
 `/function headreg:api/audit` checks your own record. Run `/function headreg:test/run` in a test world for all 13 self-checks. The data pack format is 12 for 1.19.4 and 15 for 1.20 and 1.20.1.
 

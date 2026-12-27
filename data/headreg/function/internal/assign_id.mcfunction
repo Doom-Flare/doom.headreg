@@ -1,8 +1,9 @@
-# headreg:internal/assign_id —— 给执行者分配稳定的数字 id（从 1 起）
-# 存入记分板 headreg.id 的 @s。已存在则不覆盖。
-scoreboard players add #init headreg.next 1
-scoreboard players operation @s headreg.id = #init headreg.next
-# 同时登记进活跃 id 列表：此后 api/list、同伴扫描、时区整表重渲都按列表走，不再扫 1..max 的空号。
-execute store result storage headreg:scan newid.id int 1 run scoreboard players get @s headreg.id
-function headreg:internal/ids_add with storage headreg:scan newid
+# 没有独立发号记录的旧主线存档可能仍有连续空槽。每次最多探测 32 个。
+function headreg:internal/sync_counter
+scoreboard players set #probe headreg.calc 32
+execute unless score #init headreg.next matches 0..2147483646 run return 0
+scoreboard players operation #candidate headreg.calc = #init headreg.next
+scoreboard players add #candidate headreg.calc 1
+execute store result storage headreg:scan newid.id int 1 run scoreboard players get #candidate headreg.calc
+function headreg:internal/assign_free with storage headreg:scan newid
 data remove storage headreg:scan newid

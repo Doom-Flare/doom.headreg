@@ -1,6 +1,6 @@
 # headreg:test/run_audit —— 包内自断言（第 6/6 段）：api/audit 的 7 项一致性检查 16 例
 # 覆盖：空档案 / 合法单段 / 时长不符 / 末尾双触发（重复计数回归）/ 零时长 / 逆序时段 /
-#       越过上次离开 / exit_kind 枚举 / 缺 prev_play / prev_clean 放行 / 未结算放行 /
+#       越过上次离开 / exit_kind 枚举 / 缺 prev_play / prev_clean 不豁免 / 未结算放行 /
 #       索引回指不一致 / 无 name / 已结算的纹理档案缺少离开时间 / 完整档案通过检查 / history 超 10 段
 # 说明：夹具一律落在 id 980 + 索引键 AuditT，跑完即清；断言同时校验 #n 恒为 7（项数漂移=失败）
 #       控制台调用时 @s 是服务端，audit 的 tellraw 不进玩家聊天也不报错，故可直接调用 internal/audit_id
@@ -114,7 +114,7 @@ execute if score #bad headreg.audit matches 1 if score #n headreg.audit matches 
 execute unless score #bad headreg.audit matches 1 run scoreboard players add #fail headreg.test 1
 execute unless score #n headreg.audit matches 7 run scoreboard players add #fail headreg.test 1
 
-# ---- 已结算但 prev_clean:0b 放行 ----
+# ---- prev_clean:0b 也不能缺少已结算的时长 ----
 scoreboard players add #calls headreg.test 1
 data remove storage headreg:data root.980
 data remove storage headreg:index AuditT
@@ -122,8 +122,8 @@ data merge storage headreg:data {root:{980:{data:{name:"AuditT",settled:1b,exit_
 data merge storage headreg:index {AuditT:980}
 data merge storage headreg:audit {id:980}
 function headreg:internal/audit_id with storage headreg:audit
-execute if score #bad headreg.audit matches 0 if score #n headreg.audit matches 7 run scoreboard players add #pass headreg.test 1
-execute unless score #bad headreg.audit matches 0 run scoreboard players add #fail headreg.test 1
+execute if score #bad headreg.audit matches 1 if score #n headreg.audit matches 7 run scoreboard players add #pass headreg.test 1
+execute unless score #bad headreg.audit matches 1 run scoreboard players add #fail headreg.test 1
 execute unless score #n headreg.audit matches 7 run scoreboard players add #fail headreg.test 1
 
 # ---- 未结算缺 prev_play 不判 ----
@@ -173,11 +173,11 @@ execute if score #bad headreg.audit matches 1 if score #n headreg.audit matches 
 execute unless score #bad headreg.audit matches 1 run scoreboard players add #fail headreg.test 1
 execute unless score #n headreg.audit matches 7 run scoreboard players add #fail headreg.test 1
 
-# ---- 含纹理且已结算的完整档案通过检查 ----
+# ---- 含纹理且已结算的完整档案通过检查，零刻也有效 ----
 scoreboard players add #calls headreg.test 1
 data remove storage headreg:data root.980
 data remove storage headreg:index AuditT
-data merge storage headreg:data {root:{980:{data:{name:"AuditT",settled:1b,premium:1b,exit_kind:"personal",prev_play:100,last_leave_sec:1700000000,history:[{in_sec:100,out_sec:170,dur_sec:70}]}}}}
+data merge storage headreg:data {root:{980:{data:{name:"AuditT",settled:1b,premium:1b,exit_kind:"personal",prev_clean:0b,prev_play:0,last_leave_sec:1700000000,history:[{in_sec:100,out_sec:170,dur_sec:70}]}}}}
 data merge storage headreg:index {AuditT:980}
 data merge storage headreg:audit {id:980}
 function headreg:internal/audit_id with storage headreg:audit

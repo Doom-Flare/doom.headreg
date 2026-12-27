@@ -95,21 +95,21 @@ const dec = [
   '# 原理：无宏，64 路逐字面分派查表把字符折成 6bit，再拼字节、按十进制累加，全程不产生字符串。',
   '#       只取前 10 位数字（毫秒后 3 位丢弃）。',
   'scoreboard players set #ts_sec headreg.calc 0',
-  'scoreboard players set #abort headreg.calc 0',
+  'scoreboard players set #dabort headreg.calc 0',
   '# set string 越界会报错且不钳位，故先量长度：需要字符 [24,38)，长度至少 38',
   'scoreboard players set #blen headreg.calc 0',
   'execute store result score #blen headreg.calc run data get storage headreg:tmp b64',
-  'execute unless score #blen headreg.calc matches 38.. run scoreboard players set #abort headreg.calc 1',
+  'execute unless score #blen headreg.calc matches 38.. run scoreboard players set #dabort headreg.calc 1',
 ];
 
 for (let i = 0; i < CHARS; i++) {
   const s = WIN + i;
   const e = s + 1;
   // 单字符落进 cmp.k，再用键锚定的复合匹配比对（与主线 classify 的 root.working_data{premium:1b} 同一形状）
-  dec.push('execute if score #abort headreg.calc matches 0 run data modify storage headreg:tmp cmp.k set string storage headreg:tmp b64 ' + s + ' ' + e);
-  dec.push('execute if score #abort headreg.calc matches 0 run scoreboard players set #c' + i + ' headreg.calc 0');
+  dec.push('execute if score #dabort headreg.calc matches 0 run data modify storage headreg:tmp cmp.k set string storage headreg:tmp b64 ' + s + ' ' + e);
+  dec.push('execute if score #dabort headreg.calc matches 0 run scoreboard players set #c' + i + ' headreg.calc 0');
   for (let k = 1; k < 64; k++) {
-    dec.push('execute if score #abort headreg.calc matches 0 if data storage headreg:tmp cmp{k:"' + ALPHABET[k] +
+    dec.push('execute if score #dabort headreg.calc matches 0 if data storage headreg:tmp cmp{k:"' + ALPHABET[k] +
       '"} run scoreboard players set #c' + i + ' headreg.calc ' + k);
   }
 }
@@ -157,14 +157,14 @@ SPEC.forEach((spec, d) => {
 });
 
 dec.push('# 十进制累加（Horner）：首位必须是 1 或 2，否则一律判为坏载荷');
-dec.push('execute unless score #d0 headreg.calc matches 1..2 run scoreboard players set #abort headreg.calc 1');
+dec.push('execute unless score #d0 headreg.calc matches 1..2 run scoreboard players set #dabort headreg.calc 1');
 dec.push('scoreboard players set #tsn headreg.calc 0');
-dec.push('execute if score #abort headreg.calc matches 0 run scoreboard players operation #tsn headreg.calc += #d0 headreg.calc');
+dec.push('execute if score #dabort headreg.calc matches 0 run scoreboard players operation #tsn headreg.calc += #d0 headreg.calc');
 for (let i = 1; i < 10; i++) {
-  dec.push('execute if score #abort headreg.calc matches 0 run scoreboard players operation #tsn headreg.calc *= #k1e1 headreg.calc');
-  dec.push('execute if score #abort headreg.calc matches 0 run scoreboard players operation #tsn headreg.calc += #d' + i + ' headreg.calc');
+  dec.push('execute if score #dabort headreg.calc matches 0 run scoreboard players operation #tsn headreg.calc *= #k1e1 headreg.calc');
+  dec.push('execute if score #dabort headreg.calc matches 0 run scoreboard players operation #tsn headreg.calc += #d' + i + ' headreg.calc');
 }
-dec.push('execute if score #abort headreg.calc matches 0 if score #tsn headreg.calc matches 1000000000.. run scoreboard players operation #ts_sec headreg.calc = #tsn headreg.calc');
+dec.push('execute if score #dabort headreg.calc matches 0 if score #tsn headreg.calc matches 1000000000.. run scoreboard players operation #ts_sec headreg.calc = #tsn headreg.calc');
 dec.push('data remove storage headreg:tmp cmp');
 files.set('decode_b64.mcfunction', dec);
 
@@ -199,6 +199,15 @@ for (let m = 12; m >= 1; m--) {
   }
 }
 files.set('month_scan.mcfunction', mon);
+
+// 清档留下 root.<id>，只有 .data 被删除。旧存档首次加载时逐槽确认编号上限。
+const reserved = ['# 由 build/gen.mjs 生成。只检查编号槽，不把空槽加入名单。',
+  'scoreboard players set #slotmax headreg.calc 0'];
+for (let id = 1; id < BUCKETS * PER; id++) {
+  reserved.push('execute if data storage headreg:data root.' + id + ' run scoreboard players set #slotmax headreg.calc ' + id);
+}
+reserved.push('scoreboard players operation #init headreg.next > #slotmax headreg.calc');
+files.set('reserved_max.mcfunction', reserved);
 
 // ---------------------------------------------------------------- 落盘
 

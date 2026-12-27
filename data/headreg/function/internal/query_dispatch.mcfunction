@@ -6,3 +6,7 @@ execute as @a[scores={headreg.qlist=..-1}] run function headreg:internal/list_by
 scoreboard players operation #lpoll headreg.calc = #gt headreg.calc
 scoreboard players operation #lpoll headreg.calc %= #k20 headreg.calc
 execute if score #lpoll headreg.calc matches 0 as @a[scores={headreg.qlist=0}] run function headreg:internal/list_zero
+
+execute as @a[scores={headreg.ui=1..}] run function headreg:internal/ui_trigger
+execute as @a[scores={headreg.ui=..-1}] run function headreg:internal/ui_trigger
+execute if score #lpoll headreg.calc matches 0 run scoreboard players enable @a[scores={headreg.ui=0}] headreg.ui

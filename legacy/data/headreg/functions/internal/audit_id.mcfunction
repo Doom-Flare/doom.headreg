@@ -44,15 +44,20 @@ execute if score #aabort headreg.calc matches 0 store result score #au_b headreg
 execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[0] if data storage headreg:tmp cur.last_leave_sec if score #au_b headreg.calc > #au_l headreg.calc run scoreboard players add #au_bad headreg.calc 1
 execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[0] if data storage headreg:tmp cur.last_leave_sec if score #au_b headreg.calc > #au_l headreg.calc run tellraw @s [{"translate":"headreg.audit.err.out_after_leave","fallback":"[audit] 最后一段记录的结束时间晚于上次离开时间。","color":"red"}]
 
-# 4) 已结算的档案：exit_kind 必须是 personal / global / solo 之一
+# 4) 无离开时间可以只有时长。有日期必须有分类，已有分类仍需校验枚举。
+scoreboard players set #check_kind headreg.calc 0
+execute if data storage headreg:tmp cur.last_leave_sec run scoreboard players set #check_kind headreg.calc 1
+execute if data storage headreg:tmp cur.exit_kind run scoreboard players set #check_kind headreg.calc 1
 execute if score #aabort headreg.calc matches 0 run scoreboard players add #au_n headreg.calc 1
-execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} unless data storage headreg:tmp cur{exit_kind:"personal"} unless data storage headreg:tmp cur{exit_kind:"global"} unless data storage headreg:tmp cur{exit_kind:"solo"} run scoreboard players add #au_bad headreg.calc 1
-execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} unless data storage headreg:tmp cur{exit_kind:"personal"} unless data storage headreg:tmp cur{exit_kind:"global"} unless data storage headreg:tmp cur{exit_kind:"solo"} run tellraw @s [{"translate":"headreg.audit.err.exit_kind","fallback":"[audit] 离线分类 exit_kind 无效。","color":"red"}]
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} if score #check_kind headreg.calc matches 1 unless data storage headreg:tmp cur{exit_kind:"personal"} unless data storage headreg:tmp cur{exit_kind:"global"} unless data storage headreg:tmp cur{exit_kind:"solo"} run scoreboard players add #au_bad headreg.calc 1
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} if score #check_kind headreg.calc matches 1 unless data storage headreg:tmp cur{exit_kind:"personal"} unless data storage headreg:tmp cur{exit_kind:"global"} unless data storage headreg:tmp cur{exit_kind:"solo"} run tellraw @s [{"translate":"headreg.audit.err.exit_kind","fallback":"[audit] 离线分类 exit_kind 无效。","color":"red"}]
 
-# 5) 已结算的档案必须有 prev_play
+# 5) 已结算的时长必须存在且非负。离开计分不参与判断，零刻有效。
 execute if score #aabort headreg.calc matches 0 run scoreboard players add #au_n headreg.calc 1
-execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} unless data storage headreg:tmp cur.prev_play run scoreboard players add #au_bad headreg.calc 1
-execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} unless data storage headreg:tmp cur.prev_play run tellraw @s [{"translate":"headreg.audit.err.missing_prev_play_v2","fallback":"[audit] 上次会话已结算，但缺少在线时长 prev_play。","color":"red"}]
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} store success score #au_read headreg.calc store result score #au_play headreg.calc run data get storage headreg:tmp cur.prev_play 1
+execute unless score #au_read headreg.calc matches 1 run scoreboard players set #au_play headreg.calc -1
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} unless score #au_play headreg.calc matches 0.. run scoreboard players add #au_bad headreg.calc 1
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur{settled:1b} unless score #au_play headreg.calc matches 0.. run tellraw @s [{"translate":"headreg.audit.err.missing_prev_play_v2","fallback":"[audit] 上次会话已结算，但在线时长 prev_play 缺失或无效。","color":"red"}]
 
 # 6) ts_sec 必须存在且非负
 execute if score #aabort headreg.calc matches 0 run scoreboard players add #au_n headreg.calc 1

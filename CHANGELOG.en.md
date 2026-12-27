@@ -2,6 +2,23 @@
 
 [简体中文](CHANGELOG.md) · **English**
 
+## v1.1.2 · 2026-12-28
+
+- The five-line welcome message links to Profile and Sessions. Admins can open Diagnostics from their own profile.
+- Clearing a record keeps its ID reserved. If the counter falls behind, the pack checks the saved ID counter and reserved slots to avoid reusing an ID. After an upgrade from an older main build, the counter also catches up if the original holder returns first.
+- Registration stops if both the name and UUID differ from the saved record. Older records without a UUID require a name match. The audit checks the ID counter and looks for duplicate IDs among online players.
+- Upgrading from a legacy build (1.19.4–1.20.1) to a main build preserves IDs, saved records and lookup permissions. The pack rebuilds the player list and name index. Back up the whole world first. If names and IDs disagree, registration and lookups pause. If records have already been mixed, restore a backup from before that happened.
+- Some legacy sessions have a duration but no end time or disconnect category. Once the pack confirms this during migration, the audit accepts the missing category. Registering again while online keeps the session. The temporary marker goes away when the main build settles a new session or the record is cleared.
+- Registering again while online still increases the registration count and now preserves the start of the session.
+- The pack skips the previous duration if the starting score is missing or the playtime score has fallen below it. Sessions under a second retain their tick count without adding a zero-second history entry.
+- Legacy builds now use playtime ticks for session length. Time offline is excluded, and the last session’s duration remains available without a timestamp.
+- Admin diagnostics distinguish an increase in the leave score, no change and an unavailable comparison. Legacy builds do not track this score. The next successful registration clears the old flag on legacy records. The comparison uses last-seen times. Restoring a save can give players the same last-seen time even if they left separately.
+- The audit flags a missing or invalid `prev_play` on settled records even when the leave score stayed the same. All four languages now explain that a duration mismatch is reported only when the saved duration differs from the elapsed time by more than one second.
+
+All 386 built-in checks passed across [seven server versions](docs/USAGE.en.md#testing-and-builds).
+
+Update the optional language resource pack too if you use it. [How to read session records](docs/USAGE.en.md#session-times-and-disconnects)
+
 ## v1.1.1 · 2026-12-26
 
 This release updates the wording of in-game messages. Both main and legacy builds now show the same Chinese text as the Simplified Chinese resource pack, even without the pack installed.

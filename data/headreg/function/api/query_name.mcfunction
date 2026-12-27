@@ -1,3 +1,5 @@
+execute if data storage headreg:meta legacy_pending run function headreg:internal/legacy_wait
+execute if data storage headreg:meta legacy_pending run return 0
 # headreg:api/query_name —— 按名字查档案
 # 用法：/function headreg:api/query_name {name:"Doom_Flare"}（函数级命令，普通玩家需 OP）
 # 为什么不用 return 短路：宏函数里 return 不能写在 $ 开头的行上，1.21.11 会报
