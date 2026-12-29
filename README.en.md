@@ -62,6 +62,11 @@ The pack compares when it last saw each player online. Restoring an earlier save
 
 [Registration failed](docs/USAGE.en.md#if-registration-fails) · [Session times and disconnects](docs/USAGE.en.md#session-times-and-disconnects)
 
+## Special thanks
+
+- 皮革剑 · [GitHub](https://github.com/LeatherSword) · [Bilibili](https://space.bilibili.com/2127740148)
+- 徐木弦 · [GitHub](https://github.com/xu-mu-xian) · [Bilibili](https://space.bilibili.com/449298404)
+
 ## Credits and license
 
 Maintained by [Doom_Flare](https://github.com/Doom-Flare) with help from [DeepSeek](https://github.com/deepseek-ai) and [ChatGPT](https://chatgpt.com/).

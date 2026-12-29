@@ -62,6 +62,11 @@ v1.1.2 在 7 个服务端版本上完成回归，386 次包内检查全部通过
 
 [登记失败怎么办](docs/USAGE.md#进服后没有登记成功) · [时间和离线记录怎么算](docs/USAGE.md#时间和离线记录怎么算)
 
+## 特别鸣谢
+
+- 皮革剑 · [GitHub](https://github.com/LeatherSword) · [B 站](https://space.bilibili.com/2127740148)
+- 徐木弦 · [GitHub](https://github.com/xu-mu-xian) · [B 站](https://space.bilibili.com/449298404)
+
 ## 作者与许可
 
 [Doom_Flare](https://github.com/Doom-Flare) 维护，[DeepSeek](https://github.com/deepseek-ai) 和 [ChatGPT](https://chatgpt.com/) 参与协作。

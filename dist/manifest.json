@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-27T16:21:56.451Z",
+  "at": "2026-12-29T06:08:41.521Z",
   "clusters": [
     {
       "zip": "doom.headreg-1.19.4.zip",
@@ -27,8 +27,8 @@
         "description": "doom.headreg · 自动记录玩家上线次数和在线时长，保留最近十段会话。"
       },
       "entries": 138,
-      "bytes": 131493,
-      "sha256": "4746851bef8ce37622618aaa367a1ce2de972d412648cfd570b77904964649db"
+      "bytes": 131733,
+      "sha256": "680c2cbe6ae94d19bd33b36161886b097e313478dd00101b040cef7a97727313"
     },
     {
       "zip": "doom.headreg-1.20-1.20.1.zip",
@@ -57,8 +57,8 @@
         "description": "doom.headreg · 自动记录玩家上线次数和在线时长，保留最近十段会话。"
       },
       "entries": 138,
-      "bytes": 131493,
-      "sha256": "3887aac7208386a650ae78672a11566738c3f2e86d20a17443d18f6417b2dc0a"
+      "bytes": 131733,
+      "sha256": "2f8b05d3d8b8e77b213fad6f90d5885f5fad1582de0436ba649859a5e33bc5ba"
     },
     {
       "zip": "doom.headreg-1.20.2.zip",
@@ -89,8 +89,8 @@
         "description": "doom.headreg · 自动记录玩家上线次数和在线时长，保留最近十段会话。"
       },
       "entries": 173,
-      "bytes": 150839,
-      "sha256": "cc34a7ff65be6d237c67d638eea7a8ad8e064c5e4789175fccccf821dcd03790"
+      "bytes": 151079,
+      "sha256": "64d1d2003da5707a7efc30a30fab5ca796dbda75cbe5784864d76dcf9b0091d4"
     },
     {
       "zip": "doom.headreg-1.20.3-1.20.4.zip",
@@ -121,8 +121,8 @@
         "description": "doom.headreg · 自动记录玩家上线次数和在线时长，保留最近十段会话。"
       },
       "entries": 173,
-      "bytes": 150838,
-      "sha256": "4bade15b4cdeec8850be3f5c86e27e6b26a23a339baba1f324953b77d225ac82"
+      "bytes": 151078,
+      "sha256": "515d6c18d91a37ad20308aec455ee74405fe67f534161f81ca06e2b8d40f92a7"
     },
     {
       "zip": "doom.headreg-1.20.5-1.20.6.zip",
@@ -151,8 +151,8 @@
         "description": "doom.headreg · 自动记录玩家上线次数和在线时长，保留最近十段会话。"
       },
       "entries": 172,
-      "bytes": 150329,
-      "sha256": "e8c1b60550f5da933f941ef29ed7e1e1d297035381e2e4e4963b164d546cc361"
+      "bytes": 150569,
+      "sha256": "5156f3961b13910a6bb9d6587c30d83e4192bbb402500fd674134fad7b72e832"
     },
     {
       "zip": "doom.headreg-1.21-26.2.zip",
@@ -195,8 +195,8 @@
         "description": "doom.headreg · 自动记录玩家上线次数和在线时长，保留最近十段会话。"
       },
       "entries": 172,
-      "bytes": 150016,
-      "sha256": "d20473bdc8a324e5e38cf08e8f47be153743a24cb24db8004f1fd230d5d4c9cf"
+      "bytes": 150256,
+      "sha256": "6e6b30d8cbf8c3a146655ac19d1e4b0e595f7c3565e5462ed09797cb8d15943c"
     },
     {
       "zip": "doom.headreg-26.3.zip",
@@ -221,8 +221,8 @@
         "description": "doom.headreg · 自动记录玩家上线次数和在线时长，保留最近十段会话。"
       },
       "entries": 172,
-      "bytes": 149961,
-      "sha256": "f6d2706ad4805cecd8f4f849e73f394a93a83d37609af19341529ff7edce11fa"
+      "bytes": 150201,
+      "sha256": "43bfa1fd22e7fb58af3e0f5031fa490e8c64f439d13754c94d8e5d267b623ffe"
     },
     {
       "zip": "doom.headreg-resourcepack.zip",
