@@ -1,4 +1,4 @@
-# headreg:api/query_id —— 按数字 id 查询任意已登记玩家（含最近 10 段历史）
+# headreg:api/query_id —— 按数字 id 查询任意已登记玩家（含最近 20 段历史）
 # 前置：#qid headreg.calc ≥ 1；@s = 接收 tellraw 的玩家
 # 后置：headreg:tmp cur 已清（渲染完就收，避免残留到下一个人）
 # 说明：legacy 无宏，记录一次读到 headreg:tmp cur 后整段渲染；日期用 14 个一位分数现拼（§4，不存 date_str）。

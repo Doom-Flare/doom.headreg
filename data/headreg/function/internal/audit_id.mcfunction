@@ -10,10 +10,10 @@ scoreboard players set #c headreg.audit -1
 scoreboard players set #l headreg.audit -1
 $scoreboard players set #id headreg.audit $(id)
 
-# 1) history 最多 10 段
+# 1) history 最多 20 段
 scoreboard players add #n headreg.audit 1
-$execute if data storage headreg:data root.$(id).data.history[10] run scoreboard players add #bad headreg.audit 1
-$execute if data storage headreg:data root.$(id).data.history[10] run tellraw @s [{"translate":"headreg.audit.err.history_overflow","fallback":"[audit] 在线记录 history 超过 10 段。","color":"red"}]
+$execute if data storage headreg:data root.$(id).data.history[20] run scoreboard players add #bad headreg.audit 1
+$execute if data storage headreg:data root.$(id).data.history[20] run tellraw @s [{"translate":"headreg.audit.err.history_overflow","fallback":"[audit] 在线记录 history 超过 20 段。","color":"red"}]
 
 # 2) 末段自洽：in_sec < out_sec，且 dur_sec == out_sec - in_sec（容差 ±1 秒）
 scoreboard players add #n headreg.audit 1

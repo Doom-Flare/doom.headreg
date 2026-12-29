@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · **English**
 
-Who’s played on your server? How long did you play last night? doom.headreg registers players when they join a Minecraft Java Edition server. Players can look up their last ten sessions in chat.
+Who’s played on your server? How long did you play last night? doom.headreg registers players when they join a Minecraft Java Edition server. Players can look up their last 20 sessions in chat.
 
-**v1.1.2 · Stable** · [Downloads and releases](https://github.com/Doom-Flare/doom.headreg/releases) · [Server guide](docs/USAGE.en.md) · [Changelog](CHANGELOG.en.md) · [License](LICENSE)
+**v1.1.3 · Stable** · [Downloads and releases](https://github.com/Doom-Flare/doom.headreg/releases) · [Server guide](docs/USAGE.en.md) · [Changelog](CHANGELOG.en.md) · [License](LICENSE)
 
 > **Back up the entire world before switching from legacy (1.19.4–1.20.1) to a main build (1.20.2 or later).** Keep just one copy of the pack in the world. If a previous upgrade mixed up player IDs, restore the backup made before that upgrade.
 
@@ -16,7 +16,7 @@ Who’s played on your server? How long did you play last night? doom.headreg re
 
 ## Check your playtime
 
-Click **Profile** for your current, previous and total playtime and your last three dated sessions. **Sessions** opens up to ten entries, oldest first. You can also run `/trigger headreg.ui set 1` or `/trigger headreg.ui set 2`. These actions always refer to you.
+Click **Profile** for your current, previous and total playtime and your last three dated sessions. **Sessions** opens up to 20 entries, oldest first. You can also run `/trigger headreg.ui set 1` or `/trigger headreg.ui set 2`. These actions always refer to you.
 
 Join the server and run the first command in chat. It shows your player ID. If you get ID 8, run the second command as shown. Otherwise replace `8` with your ID.
 
@@ -25,27 +25,27 @@ Join the server and run the first command in chat. It shows your player ID. If y
 /trigger headreg.query set 8
 ```
 
-**Your previous session appears the next time you join.** If you play for an hour tonight and come back tomorrow, you’ll see that hour tomorrow. The pack keeps up to ten sessions with start and end times. If the server can’t read a valid timestamp, it can still track duration, but dates and history may be missing.
+**Your previous session appears the next time you join.** If you play for an hour tonight and come back tomorrow, you’ll see that hour tomorrow. The pack keeps up to 20 sessions with start and end times. If the server can’t read a valid timestamp, it can still track duration, but dates and history may be missing.
 
 ## Install on a server
 
-v1.1.2 passed all 386 built-in checks across seven server versions. [See the tested versions and results](docs/USAGE.en.md#testing-and-builds).
+Choose the row for your **Minecraft server version** and download one file from either column. The seven builds cover 25 game versions. We tested one server per build. [See coverage and results](docs/USAGE.en.md#testing-and-builds).
 
-Choose the ZIP for your **server version** from `dist/`. Check its SHA-256 hash against `SHA256SUMS.txt` in the same folder.
+| Minecraft Java Edition | GitHub · Extract first | Modrinth · Keep zipped |
+| --- | --- | --- |
+| 26.3 | `doom.headreg-26.3.zip` | `headreg-1.1.3-26.3.zip` |
+| 1.21 through 26.2 | `doom.headreg-1.21-26.2.zip` | `headreg-1.1.3-1.21-26.2.zip` |
+| 1.20.5 and 1.20.6 | `doom.headreg-1.20.5-1.20.6.zip` | `headreg-1.1.3-1.20.5-1.20.6.zip` |
+| 1.20.3 and 1.20.4 | `doom.headreg-1.20.3-1.20.4.zip` | `headreg-1.1.3-1.20.3-1.20.4.zip` |
+| 1.20.2 | `doom.headreg-1.20.2.zip` | `headreg-1.1.3-1.20.2.zip` |
+| 1.20 and 1.20.1 | `doom.headreg-1.20-1.20.1.zip` | `headreg-1.1.3-1.20-1.20.1.zip` |
+| 1.19.4 | `doom.headreg-1.19.4.zip` | `headreg-1.1.3-1.19.4.zip` |
 
-| Minecraft Java Edition | File |
-| --- | --- |
-| 26.3 | `doom.headreg-26.3.zip` |
-| 1.21 through 26.2 | `doom.headreg-1.21-26.2.zip` |
-| 1.20.5 and 1.20.6 | `doom.headreg-1.20.5-1.20.6.zip` |
-| 1.20.3 and 1.20.4 | `doom.headreg-1.20.3-1.20.4.zip` |
-| 1.20.2 | `doom.headreg-1.20.2.zip` |
-| 1.20 and 1.20.1 | `doom.headreg-1.20-1.20.1.zip` |
-| 1.19.4 | `doom.headreg-1.19.4.zip` |
+1. Stop the server and back up the entire world. If you’re upgrading, move the old `doom.headreg` folder or ZIP out of the world's `datapacks` directory.
+2. **GitHub** users should extract the ZIP and put the `doom.headreg` folder in `datapacks`. **Modrinth** users can put the ZIP directly in `datapacks`. Keep only one copy installed.
+3. Start the server and run `/datapack list enabled`. Have a player rejoin, then run `/function headreg:api/list` as an operator. [If the pack is missing](docs/USAGE.en.md#upgrade-to-v113)
 
-1. Back up the world. If you’re upgrading, move the old pack out first. Extract the ZIP and put the `doom.headreg` folder in the world’s `datapacks` folder. The default path should be `world/datapacks/doom.headreg/pack.mcmeta`.
-2. As an admin, run `/reload` in chat, then check `/datapack list enabled`.
-3. Have a player reconnect. Run `/function headreg:api/list` to check the player list.
+For localized chat, put `doom.headreg-lang.zip` from GitHub or `headreg-1.1.3-lang.zip` from Modrinth in the client's `resourcepacks` folder. Keep it zipped and enable one copy under **Options → Resource Packs**.
 
 ## Common admin commands
 
@@ -61,6 +61,18 @@ On 1.20.2 and later, you can look up players by name, browse the list by page an
 The pack compares when it last saw each player online. Restoring an earlier save can give several players the same time, even if they left separately. These records can’t tell you why someone disconnected. The `premium` flag only tells you whether the pack found skin texture data. It can’t verify an account.
 
 [Registration failed](docs/USAGE.en.md#if-registration-fails) · [Session times and disconnects](docs/USAGE.en.md#session-times-and-disconnects)
+
+Main builds use UTC by default. Run `/function headreg:api/tz` to see the current setting. Changing to Beijing time displays dates at UTC+8 for everyone without changing playtime. Legacy builds always use UTC.
+
+### Find online players with missing skin data
+
+Run this in chat as an operator. Only you see the names of online players whose registration succeeded without a skin texture.
+
+```mcfunction
+/tellraw @s {"selector":"@a[scores={hr.skin=0}]"}
+```
+
+A score of `1` in `hr.skin` means a texture was found. A score of `0` means none was found. The list skips players without a score. The server or proxy handling login authenticates accounts.
 
 ## Special thanks
 

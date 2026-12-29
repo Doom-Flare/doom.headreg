@@ -46,7 +46,7 @@ export function vcmp(a, b) {
 }
 
 /**
- * 25 个实测版本按「数据树逐字节相同」分 7 类（主线 5 类 + legacy 2 类）。
+ * 25 个目标版本按「数据树逐字节相同」分 7 类（主线 5 类 + legacy 2 类）。
  *
  * versions  该类的 MC 版本列表，顺序即首版 → 末版；首末两个版本的名字同时决定
  *           zip 命名与 mcmeta 区间（单版类 min = max）。
@@ -137,7 +137,7 @@ export const PACK_TOP_FILES = [
  */
 export const RESOURCE_PACK = {
   dir: 'resourcepack',
-  zip: 'doom.headreg-resourcepack.zip',
+  zip: 'doom.headreg-lang.zip',
   top: ['pack.mcmeta', 'README.md', 'README.en.md'],
   zipTop: '',
 };
@@ -340,7 +340,7 @@ const walk = (d, rel, out) => {
  *   ① 复制仓库 data/
  *   ② plural 类改名 function → functions、tags/function → tags/functions
  *   ③ 按 since/until 打补丁（表里顺序 P2 → P3 → P1）
- *   ④ pack.mcmeta 按该类区间生成；README/CHANGELOG/LICENSE/USAGE 现读仓库根
+ *   ④ pack.mcmeta 按该类区间生成，pack.png 与仓库根图标一致
  */
 export function variantFiles(group) {
   // src 缺省 '.' = 仓库根的主线数据树（1.20.2 – 26.3）；
@@ -401,6 +401,7 @@ export function variantFiles(group) {
   }
 
   const desc = readDesc();
+  files.set('pack.png', packIcon(srcRoot));
   files.set('pack.mcmeta', Buffer.from(
     JSON.stringify(mcmeta(group.pack[0], group.pack[1], desc), null, 2) + '\n', 'utf8'));
   for (const f of PACK_TOP_FILES) {
@@ -411,8 +412,21 @@ export function variantFiles(group) {
   return files;
 }
 
+// 三棵源码树都能独立安装。图标缺失或未同步时停止构建。
+function packIcon(base) {
+  const icon = fs.readFileSync(path.join(base, 'pack.png'));
+  if (!icon.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ||
+      icon.length < 33 || icon.readUInt32BE(16) === 0 || icon.readUInt32BE(16) !== icon.readUInt32BE(20)) {
+    throw new Error(base + '/pack.png 需要使用正方形 PNG');
+  }
+  if (base !== ROOT && !icon.equals(fs.readFileSync(path.join(ROOT, 'pack.png')))) {
+    throw new Error(base + '/pack.png 与仓库根图标不一致');
+  }
+  return icon;
+}
+
 /**
- * 配套资源包的内容。它只有 assets/ 与一个自带区间的 pack.mcmeta，
+ * 配套资源包的内容。它使用 assets/、统一图标与一个自带区间的 pack.mcmeta，
  * 不打任何版本补丁、不改目录单复数 —— 资源包的 lang 路径与版本无关。
  */
 export function resourcePackFiles() {
@@ -425,6 +439,7 @@ export function resourcePackFiles() {
     files.set('assets/' + rel, fs.readFileSync(path.join(base, 'assets', rel)));
   }
   files.set('pack.mcmeta', fs.readFileSync(path.join(base, 'pack.mcmeta')));
+  files.set('pack.png', packIcon(base));
   for (const f of RESOURCE_PACK.top) {
     if (f === 'pack.mcmeta') continue;
     const p = path.join(base, f);
@@ -647,7 +662,7 @@ function main() {
     console.log(c.zip.padEnd(36) + String(c.entries).padStart(3) + ' 条目  ' + c.versions.join(', '));
   }
   console.log('\nclusters=' + clusters.length + '  versions=' +
-    clusters.reduce((s, c) => s + c.versions.length, 0));
+    new Set(clusters.flatMap(c => c.versions)).size);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -1,4 +1,4 @@
 scoreboard players set #ui_date headreg.calc 0
 execute if data storage headreg:data root.working_data.now_date_str unless data storage headreg:data root.working_data{now_date_str:"-"} unless data storage headreg:data root.working_data{now_date_str:""} run scoreboard players set #ui_date headreg.calc 1
-execute if score #ui_date headreg.calc matches 0 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.first","fallback":"首次登记  ","color":"gray"},{"translate":"headreg.ui.missing","fallback":"暂无可用时间","color":"dark_gray"}]
+execute if score #ui_date headreg.calc matches 0 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.first","fallback":"首次登记  ","color":"gray"},{"translate":"headreg.ui.missing","fallback":"暂无可用时间","color":"white"}]
 execute if score #ui_date headreg.calc matches 1 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.first","fallback":"首次登记  ","color":"gray"},{"nbt":"root.working_data.now_date_str","storage":"headreg:data","color":"aqua"},{"text":" ","color":"gray"},{"nbt":"tz","storage":"headreg:config","color":"dark_gray"}]

@@ -1,6 +1,9 @@
 tellraw @s [{"text":"","color":"gray"},{"text":"── ","color":"dark_gray"},{"translate":"headreg.ui.diagnosis","fallback":"管理员诊断","color":"gold"},{"text":" · ","color":"dark_gray"},{"selector":"@s","color":"white"},{"text":"  #","color":"gold"},{"score":{"name":"@s","objective":"headreg.id"},"color":"gold"},{"text":" ──","color":"dark_gray"}]
 tellraw @s [{"text":"","color":"gray"},{"text":"UUID  ","color":"gray"},{"entity":"@s","nbt":"UUID","color":"aqua"}]
 tellraw @s [{"text":"","color":"gray"},{"text":"  premium ","color":"gray"},{"nbt":"cur.premium","storage":"headreg:tmp","color":"aqua"},{"text":"  ts_sec ","color":"gray"},{"nbt":"cur.ts_sec","storage":"headreg:tmp","color":"aqua"}]
+execute if score @s hr.skin matches 1 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.skin_found","fallback":"hr.skin = 1　读到皮肤纹理","color":"aqua"}]
+execute if score @s hr.skin matches 0 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.skin_missing","fallback":"hr.skin = 0　未读到皮肤纹理","color":"yellow"}]
+execute unless score @s hr.skin matches 0..1 run tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.skin_pending","fallback":"hr.skin 暂无分数，请检查登记状态。","color":"gray"}]
 tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.not_checked","fallback":"未核验签名和登录身份","color":"yellow"}]
 tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.session","fallback":"会话","color":"gold"}]
 tellraw @s [{"text":"","color":"gray"},{"text":"  reg_count ","color":"gray"},{"nbt":"cur.reg_count","storage":"headreg:tmp","color":"aqua"},{"text":"  settled ","color":"gray"},{"nbt":"cur.settled","storage":"headreg:tmp","color":"aqua"},{"text":"  prev_play ","color":"gray"},{"nbt":"cur.prev_play","storage":"headreg:tmp","color":"aqua"}]
@@ -11,6 +14,6 @@ tellraw @s [{"text":"","color":"gray"},{"text":"  exit_kind ","color":"gray"},{"
 execute if data storage headreg:tmp cur{settled:1b} run function headreg:internal/report_exit
 scoreboard players set #ui_len headreg.calc 0
 execute if data storage headreg:tmp cur.history run execute store result score #ui_len headreg.calc run data get storage headreg:tmp cur.history
-tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.history_count","fallback":"已存记录  ","color":"gray"},{"score":{"name":"#ui_len","objective":"headreg.calc"},"color":"white"},{"text":" / 10","color":"gray"}]
+tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.history_count","fallback":"已存记录  ","color":"gray"},{"score":{"name":"#ui_len","objective":"headreg.calc"},"color":"white"},{"text":" / 20","color":"gray"}]
 function headreg:api/audit
 tellraw @s [{"text":"","color":"gray"},{"translate":"headreg.ui.audit","fallback":"[档案审计]","color":"aqua","clickEvent":{"action":"run_command","value":"/function headreg:api/audit"},"click_event":{"action":"run_command","command":"/function headreg:api/audit"}},{"text":"  ","color":"gray"},{"translate":"headreg.ui.register","fallback":"[重新登记]","color":"gold","clickEvent":{"action":"run_command","value":"/function headreg:api/register"},"click_event":{"action":"run_command","command":"/function headreg:api/register"}},{"text":"  ","color":"gray"},{"translate":"headreg.ui.refresh","fallback":"[刷新]","color":"aqua","clickEvent":{"action":"run_command","value":"/function headreg:api/diagnose"},"click_event":{"action":"run_command","command":"/function headreg:api/diagnose"}}]

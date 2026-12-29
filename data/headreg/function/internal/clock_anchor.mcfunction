@@ -1,4 +1,4 @@
-# headreg:internal/clock_anchor —— 用 Mojang 档案时间校正服务器时钟
+# headreg:internal/clock_anchor —— 用头颅档案中的有效时间戳校正服务器时钟
 # 入口：#ts = 本次档案 epoch 秒（format_time 的副产物）
 # 说明：两件事必须同时成立，时钟才准：
 #   1) 只向前校正 —— 档案时间可能命中 ProfileResolver 缓存而偏旧，此时 gap<0 直接跳过，绝不让时钟倒退。

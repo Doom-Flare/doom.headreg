@@ -12,6 +12,7 @@ data remove storage headreg:data root.working_data
 execute unless score #ui_ok headreg.calc matches 1 run return 0
 execute store result storage headreg:data root.target_id int 1 run scoreboard players get @s headreg.id
 function headreg:internal/del_data with storage headreg:data root
+scoreboard players reset @s hr.skin
 data remove storage headreg:data root.target_id
 data remove storage headreg:data root.working_data
 tellraw @s [{"text":"[headreg] ","color":"dark_gray"},{"translate":"headreg.api.clear.done","fallback":"档案已清除，编号保留。","color":"green"}]

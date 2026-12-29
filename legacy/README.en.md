@@ -2,15 +2,22 @@
 
 [简体中文](README.md) · **English**
 
-**v1.1.2 · Stable**
+**v1.1.3 · Stable**
 
-Use `doom.headreg-1.19.4.zip` for 1.19.4 or `doom.headreg-1.20-1.20.1.zip` for 1.20 and 1.20.1. Extract the ZIP and put the `doom.headreg` folder in the world’s `datapacks` folder. If the pack is still disabled after a reload, run `/datapack enable "file/doom.headreg"` in chat.
+Choose one pack for your server version. Stop the server, back up the world and move any older copy out of the world's `datapacks` directory.
+
+| Game version | GitHub · Extract the `doom.headreg` folder | Modrinth · Keep zipped |
+| --- | --- | --- |
+| 1.19.4 | `doom.headreg-1.19.4.zip` | `headreg-1.1.3-1.19.4.zip` |
+| 1.20 and 1.20.1 | `doom.headreg-1.20-1.20.1.zip` | `headreg-1.1.3-1.20-1.20.1.zip` |
+
+Install the folder or ZIP in `datapacks`. Start the server and run `/datapack list enabled`. If the pack is missing, check the [installation path and pack ID](../docs/USAGE.en.md#upgrade-to-v113).
 
 > **Back up the entire world before switching from legacy (1.19.4–1.20.1) to a main build (1.20.2 or later).** Keep just one copy of the pack in the world. If a previous upgrade mixed up player IDs, restore the backup made before that upgrade.
 
 ## Look up a player
 
-Click **Profile** for your current, previous and total playtime and your last three dated sessions. **Sessions** opens up to ten entries, oldest first. You can also run `/trigger headreg.ui set 1` or `/trigger headreg.ui set 2`. These actions always refer to you.
+Click **Profile** for your current, previous and total playtime and your last three dated sessions. **Sessions** opens up to 20 entries, oldest first. You can also run `/trigger headreg.ui set 1` or `/trigger headreg.ui set 2`. These actions always refer to you.
 
 By default, you can only look up your own record. Run `/trigger headreg.qlist set 1` to get your ID. If it’s 8, run `/trigger headreg.query set 8`. Admins can [change who can see player records](../docs/USAGE.en.md#who-can-see-player-records). With public access, the entire list appears at once.
 
@@ -37,7 +44,19 @@ Legacy builds check the two most recently settled records, skipping the player�
 
 ## Maintenance
 
-v1.1.2 passed all 13 built-in checks on both 1.19.4 and 1.20.1. The same ZIP covers 1.20 and 1.20.1. We did not run a separate 1.20 server in this round. [See all seven server results](../docs/USAGE.en.md#testing-and-builds).
+### Find online players with missing skin data
+
+Run this in chat as an operator. Only you see the names of online players whose registration succeeded without a skin texture.
+
+```mcfunction
+/tellraw @s {"selector":"@a[scores={hr.skin=0}]"}
+```
+
+A score of `1` in `hr.skin` means a texture was found. A score of `0` means none was found. The list skips players without a score. The server or proxy handling login authenticates accounts.
+
+### Compatibility
+
+1.19.4 and 1.20.1 each passed all 13 built-in checks. Versions 1.20 and 1.20.1 share a ZIP. [See test coverage](../docs/USAGE.en.md#testing-and-builds).
 
 `/function headreg:api/audit` checks your own record. Run `/function headreg:test/run` in a test world for all 13 self-checks. The data pack format is 12 for 1.19.4 and 15 for 1.20 and 1.20.1.
 

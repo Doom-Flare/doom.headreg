@@ -2,6 +2,15 @@
 
 [简体中文](CHANGELOG.md) · **English**
 
+## v1.1.3 · 20 sessions and skin texture filters
+
+- Sessions now keeps 20 dated entries, up from 10. Your existing entries carry over. The 21st replaces the oldest. Profile still shows the latest three, and main builds still use the last ten disconnects for comparison.
+- Operators can [filter online players by `hr.skin`](docs/USAGE.en.md#finding-players-without-skin-data) and view the score in Diagnostics. A score of `1` means the pack found a skin texture at registration. A score of `0` means it found none. Failed registration or clearing a record removes the score. The server or proxy handles account authentication.
+- Both packs now share a player head icon. Empty records appear in white. Messages for missing skin data and empty histories are shorter in English, French and Spanish.
+- [Choose the right installation method](README.en.md#install-on-a-server). Extract the GitHub data pack or install the Modrinth data pack ZIP directly. Keep the language pack zipped. Choose `doom.headreg-lang.zip` on GitHub or `headreg-1.1.3-lang.zip` on Modrinth and disable the old resource pack.
+
+[Seven-server results and localized interface checks on 1.21.6](docs/USAGE.en.md#testing-and-builds)
+
 ## v1.1.2 · 2026-12-28
 
 - The five-line welcome message links to Profile and Sessions. Admins can open Diagnostics from their own profile.

@@ -7,6 +7,7 @@
 # 与主线的差异（§4）：没有 uuid_str / date_str / ts_ms / fetched_at，字符串一律改整数秒；
 #   legacy 没有索引，故 push_data 之后不调 put_index。
 
+execute if entity @s[type=minecraft:player] run scoreboard players reset @s hr.skin
 scoreboard players set #abort headreg.calc 0
 execute unless entity @s[type=minecraft:player] run scoreboard players set #abort headreg.calc 1
 

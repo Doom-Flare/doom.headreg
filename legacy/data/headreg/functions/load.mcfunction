@@ -16,6 +16,8 @@ function headreg:internal/ensure_display
 schedule function headreg:internal/mark_boot 1t replace
 
 execute unless data storage headreg:meta access1 run function headreg:internal/setup_access
+execute unless data storage headreg:meta skin_score run scoreboard objectives add hr.skin dummy
+execute unless data storage headreg:meta skin_score run data modify storage headreg:meta skin_score set value 1b
 execute unless data storage headreg:config access run data modify storage headreg:config access set value "self"
 # 已经安装过旧版的世界不会再执行 first_init，单独补建游玩统计。
 execute unless data storage headreg:meta legacy_time1 run scoreboard objectives add headreg.play minecraft.custom:minecraft.play_time

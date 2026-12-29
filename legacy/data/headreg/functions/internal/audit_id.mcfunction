@@ -7,10 +7,10 @@ execute if score #aabort headreg.calc matches 0 run function headreg:internal/pu
 execute if score #aabort headreg.calc matches 0 unless score #hit headreg.rec matches 1 run scoreboard players set #aabort headreg.calc 1
 execute if score #aabort headreg.calc matches 1 run tellraw @s [{"translate":"headreg.audit.no_bucket_prefix","fallback":"[headreg] 找不到编号为 ","color":"red"},{"score":{"name":"#qid","objective":"headreg.calc"},"color":"red"},{"translate":"headreg.audit.no_bucket_suffix","fallback":" 的档案。","color":"red"}]
 
-# 1) history 最多 10 段
+# 1) history 最多 20 段
 execute if score #aabort headreg.calc matches 0 run scoreboard players add #au_n headreg.calc 1
-execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[10] run scoreboard players add #au_bad headreg.calc 1
-execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[10] run tellraw @s [{"translate":"headreg.audit.err.history_overflow","fallback":"[audit] 在线记录 history 超过 10 段。","color":"red"}]
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[20] run scoreboard players add #au_bad headreg.calc 1
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[20] run tellraw @s [{"translate":"headreg.audit.err.history_overflow","fallback":"[audit] 在线记录 history 超过 20 段。","color":"red"}]
 
 # 2) 段内自洽：dur_sec == out_sec - in_sec（容差 ±1 秒），逐个槽位查
 execute if score #aabort headreg.calc matches 0 run scoreboard players add #au_n headreg.calc 1
@@ -34,6 +34,26 @@ execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_s
 execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[8] run function headreg:internal/audit_seg
 execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 9
 execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[9] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 10
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[10] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 11
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[11] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 12
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[12] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 13
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[13] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 14
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[14] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 15
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[15] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 16
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[16] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 17
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[17] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 18
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[18] run function headreg:internal/audit_seg
+execute if score #aabort headreg.calc matches 0 run scoreboard players set #au_seg headreg.calc 19
+execute if score #aabort headreg.calc matches 0 if data storage headreg:tmp cur.history[19] run function headreg:internal/audit_seg
 
 # 3) 末段 out_sec 不得晚于 last_leave_sec
 execute if score #aabort headreg.calc matches 0 run scoreboard players add #au_n headreg.calc 1

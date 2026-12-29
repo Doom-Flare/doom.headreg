@@ -28,7 +28,7 @@ function headreg:internal/build_session
 execute if data storage headreg:data root.session{in_str:"1970-01-01 23:59:00",out_str:"1970-01-02 00:00:00",dur_sec:60} run scoreboard players add #pass headreg.test 1
 execute unless data storage headreg:data root.session{in_str:"1970-01-01 23:59:00",out_str:"1970-01-02 00:00:00",dur_sec:60} run scoreboard players add #fail headreg.test 1
 
-# 会话记录用例收尾：清掉 root.session 草稿（10 段上限的验证在真机回归里做，见 _work/headts/_hard_settle.mjs）
+# 会话记录用例收尾：清掉 root.session 草稿（20 段上限的验证在真机回归里做，见 _work/headts/_hard_settle.mjs）
 data remove storage headreg:data root.session
 
 # ---------- 名字索引（query_name 的底层：storage headreg:index <名字> = 数字 id）----------
@@ -75,24 +75,24 @@ scoreboard players set #hl headreg.test 0
 execute store result score #hl headreg.test run data get storage headreg:data root.990.data.history
 execute if score #hl headreg.test matches 1 run scoreboard players add #pass headreg.test 1
 execute unless score #hl headreg.test matches 1 run scoreboard players add #fail headreg.test 1
-# 再追加 10 段（累计 11）→ 裁到 10 段
+# 再追加 20 段（累计 21）→ 裁到 20 段
 scoreboard players add #calls headreg.test 1
-scoreboard players set #fn headreg.calc 10
+scoreboard players set #fn headreg.calc 20
 function headreg:test/fill_history
 scoreboard players set #hl headreg.test 0
 execute store result score #hl headreg.test run data get storage headreg:data root.990.data.history
-execute if score #hl headreg.test matches 10 run scoreboard players add #pass headreg.test 1
-execute unless score #hl headreg.test matches 10 run scoreboard players add #fail headreg.test 1
-# 保留的是最新 10 段：首条 dur 应为 2（=第 2 段），末条应为 11
+execute if score #hl headreg.test matches 20 run scoreboard players add #pass headreg.test 1
+execute unless score #hl headreg.test matches 20 run scoreboard players add #fail headreg.test 1
+# 保留的是最新 20 段：首条 dur 应为 2（=第 2 段），末条应为 21
 # 注意：if data 的谓词不支持「下标 + 复合过滤」写法（history[0]{...} 会报 Invalid NBT path element），
 #       只能先把元素拷到草稿，再用整存储复合过滤比对。
 scoreboard players add #calls headreg.test 1
 data remove storage headreg:ttmp first
 data remove storage headreg:ttmp last
 data modify storage headreg:ttmp first set from storage headreg:data root.990.data.history[0]
-data modify storage headreg:ttmp last set from storage headreg:data root.990.data.history[9]
-execute if data storage headreg:ttmp {first:{dur_sec:2},last:{dur_sec:11}} run scoreboard players add #pass headreg.test 1
-execute unless data storage headreg:ttmp {first:{dur_sec:2},last:{dur_sec:11}} run scoreboard players add #fail headreg.test 1
+data modify storage headreg:ttmp last set from storage headreg:data root.990.data.history[19]
+execute if data storage headreg:ttmp {first:{dur_sec:2},last:{dur_sec:21}} run scoreboard players add #pass headreg.test 1
+execute unless data storage headreg:ttmp {first:{dur_sec:2},last:{dur_sec:21}} run scoreboard players add #fail headreg.test 1
 # ---------- 日期极端值（跨年 / 闰日正午 / 最小正数） ----------
 # 跨年前一秒
 scoreboard players add #calls headreg.test 1

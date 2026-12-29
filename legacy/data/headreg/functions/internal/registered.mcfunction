@@ -6,3 +6,5 @@ scoreboard players reset @s hr.play
 scoreboard players operation @s headreg.last_seen = #now headreg.calc
 scoreboard players set @s hr.tries 0
 scoreboard players set @s hr.delay 0
+# 只标记本次成功登记时是否读到纹理，不能据此确认登录身份。
+execute store result score @s hr.skin run data get storage headreg:tmp cur.premium

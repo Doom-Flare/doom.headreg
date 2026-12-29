@@ -1,3 +1,4 @@
+execute if entity @s[type=minecraft:player] run scoreboard players reset @s hr.skin
 execute if data storage headreg:meta legacy_pending run function headreg:internal/legacy_wait
 execute if data storage headreg:meta legacy_pending run return 0
 # headreg:api/register —— 对执行者玩家做一次注册

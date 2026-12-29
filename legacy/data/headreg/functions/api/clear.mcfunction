@@ -15,6 +15,7 @@ execute if score #xabort headreg.calc matches 0 run function headreg:internal/de
 execute if score #xabort headreg.calc matches 0 run scoreboard players reset @s headreg.join_play
 execute if score #xabort headreg.calc matches 0 run scoreboard players reset @s headreg.last_seen
 execute if score #xabort headreg.calc matches 0 run scoreboard players reset @s hr.play
+execute if score #xabort headreg.calc matches 0 run scoreboard players reset @s hr.skin
 execute if score #xabort headreg.calc matches 0 run scoreboard players set @s hr.tries 0
 execute if score #xabort headreg.calc matches 0 run scoreboard players set @s hr.delay 0
 execute if score #xabort headreg.calc matches 0 run tellraw @s [{"text":"[headreg] ","color":"dark_gray"},{"translate":"headreg.api.clear.done_v2","fallback":"档案已清除。下次登记仍用原编号。","color":"green"}]

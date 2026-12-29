@@ -1,4 +1,4 @@
-# headreg:internal/render_history —— 从 #qi 起逐条渲染历史（递归，≤10 层）
+# headreg:internal/render_history —— 从 #qi 起逐条渲染历史（递归，≤20 层）
 # 前置：#qlen 段数、#qi = 1；headreg:tmp cur 已就绪
 # 后置：#qi = #qlen + 1
 scoreboard players operation #qi0 headreg.calc = #qi headreg.calc

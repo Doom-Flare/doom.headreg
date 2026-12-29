@@ -1,7 +1,7 @@
 # headreg:test/run_audit —— 包内自断言（第 6/6 段）：api/audit 的 7 项一致性检查 16 例
 # 覆盖：空档案 / 合法单段 / 时长不符 / 末尾双触发（重复计数回归）/ 零时长 / 逆序时段 /
 #       越过上次离开 / exit_kind 枚举 / 缺 prev_play / prev_clean 不豁免 / 未结算放行 /
-#       索引回指不一致 / 无 name / 已结算的纹理档案缺少离开时间 / 完整档案通过检查 / history 超 10 段
+#       索引回指不一致 / 无 name / 已结算的纹理档案缺少离开时间 / 完整档案通过检查 / history 超 20 段
 # 说明：夹具一律落在 id 980 + 索引键 AuditT，跑完即清；断言同时校验 #n 恒为 7（项数漂移=失败）
 #       控制台调用时 @s 是服务端，audit 的 tellraw 不进玩家聊天也不报错，故可直接调用 internal/audit_id
 execute unless score #stg headreg.test matches 6 run return 0
@@ -185,11 +185,11 @@ execute if score #bad headreg.audit matches 0 if score #n headreg.audit matches 
 execute unless score #bad headreg.audit matches 0 run scoreboard players add #fail headreg.test 1
 execute unless score #n headreg.audit matches 7 run scoreboard players add #fail headreg.test 1
 
-# ---- history 超过 10 段 ----
+# ---- history 超过 20 段 ----
 scoreboard players add #calls headreg.test 1
 data remove storage headreg:data root.980
 data remove storage headreg:index AuditT
-data merge storage headreg:data {root:{980:{data:{name:"AuditT",history:[{in_sec:100,out_sec:170,dur_sec:70},{in_sec:200,out_sec:270,dur_sec:70},{in_sec:300,out_sec:370,dur_sec:70},{in_sec:400,out_sec:470,dur_sec:70},{in_sec:500,out_sec:570,dur_sec:70},{in_sec:600,out_sec:670,dur_sec:70},{in_sec:700,out_sec:770,dur_sec:70},{in_sec:800,out_sec:870,dur_sec:70},{in_sec:900,out_sec:970,dur_sec:70},{in_sec:1000,out_sec:1070,dur_sec:70},{in_sec:1100,out_sec:1170,dur_sec:70}]}}}}
+data merge storage headreg:data {root:{980:{data:{name:"AuditT",history:[{in_sec:100,out_sec:170,dur_sec:70},{in_sec:200,out_sec:270,dur_sec:70},{in_sec:300,out_sec:370,dur_sec:70},{in_sec:400,out_sec:470,dur_sec:70},{in_sec:500,out_sec:570,dur_sec:70},{in_sec:600,out_sec:670,dur_sec:70},{in_sec:700,out_sec:770,dur_sec:70},{in_sec:800,out_sec:870,dur_sec:70},{in_sec:900,out_sec:970,dur_sec:70},{in_sec:1000,out_sec:1070,dur_sec:70},{in_sec:1100,out_sec:1170,dur_sec:70},{in_sec:1200,out_sec:1270,dur_sec:70},{in_sec:1300,out_sec:1370,dur_sec:70},{in_sec:1400,out_sec:1470,dur_sec:70},{in_sec:1500,out_sec:1570,dur_sec:70},{in_sec:1600,out_sec:1670,dur_sec:70},{in_sec:1700,out_sec:1770,dur_sec:70},{in_sec:1800,out_sec:1870,dur_sec:70},{in_sec:1900,out_sec:1970,dur_sec:70},{in_sec:2000,out_sec:2070,dur_sec:70},{in_sec:2100,out_sec:2170,dur_sec:70}]}}}}
 data merge storage headreg:index {AuditT:980}
 data merge storage headreg:audit {id:980}
 function headreg:internal/audit_id with storage headreg:audit

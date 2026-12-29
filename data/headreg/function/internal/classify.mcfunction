@@ -1,7 +1,5 @@
-# headreg:internal/classify —— 检查皮肤纹理字段，命中则提取时间戳
-# 判据（用户裁定 ④）：profile.properties 存在，且其中含 name=="textures" 的项。
-# 离线模式完全没有 properties 键，因此该判据等价于「有无 properties.textures」。
-# 注意：本判据的语义是「档案由 Mojang session server 提供」，不是「账号一定已购买」。
+# 登记时检查头颅档案里是否有名为 textures 的字段，找到后尝试解析时间戳。
+# premium 记录字段是否存在。仅凭该字段无法确认资料来源或登录身份。
 scoreboard players set #prem headreg.calc 0
 execute if data storage headreg:data root.working_data.properties[{name:"textures"}] run scoreboard players set #prem headreg.calc 1
 execute if score #prem headreg.calc matches 1 run data modify storage headreg:data root.working_data.premium set value 1b
